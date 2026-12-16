@@ -1,0 +1,149 @@
+{
+  "brake": 0.2,
+  "chosen": {
+    "amount": 1.0,
+    "base": "committee-weak180",
+    "market": "fast",
+    "n": 90,
+    "split": "target",
+    "vol": 0.025
+  },
+  "components": {
+    "mixture": [
+      {
+        "id": "10b9092d2fc97a",
+        "spec": {
+          "allocation": "relative",
+          "entry": 0.8,
+          "exit": -0.05,
+          "learned_share": 0.15,
+          "learner": "risk",
+          "n": 21,
+          "style": "channel",
+          "vol": 0,
+          "vol_days": 0
+        }
+      },
+      {
+        "id": "ee4dc7d55fa703",
+        "spec": {
+          "allocation": "momentum",
+          "entry": 0.8,
+          "exit": -0.05,
+          "learned_share": 0.15,
+          "learner": "risk",
+          "n": 20,
+          "style": "channel",
+          "vol": 0,
+          "vol_days": 0
+        }
+      },
+      {
+        "id": "bf2b4037df2793",
+        "spec": {
+          "allocation": "relative",
+          "entry": 0.8,
+          "exit": -0.05,
+          "learned_share": 0.15,
+          "learner": "old",
+          "n": 21,
+          "style": "channel",
+          "vol": 0,
+          "vol_days": 0
+        }
+      },
+      {
+        "id": "2f3deffbe08952",
+        "spec": {
+          "allocation": "relative",
+          "entry": 0.8,
+          "exit": -0.05,
+          "learned_share": 0.15,
+          "learner": "combined",
+          "n": 21,
+          "style": "channel",
+          "vol": 0,
+          "vol_days": 0
+        }
+      },
+      {
+        "id": "0e9bf6ec563cb1",
+        "spec": {
+          "allocation": "relative",
+          "entry": 0.5,
+          "exit": -0.6,
+          "learned_share": 0.15,
+          "learner": "risk",
+          "n": 21,
+          "style": "channel",
+          "vol": 0,
+          "vol_days": 0
+        }
+      }
+    ],
+    "rebound": [
+      {
+        "id": "7e07eb4dd7be95",
+        "spec": {
+          "macro": 60,
+          "medium": 12,
+          "ratio": "reversal60",
+          "short": 3,
+          "sizing": "all",
+          "trigger": "follow"
+        }
+      },
+      {
+        "id": "1bef9f49b48cda",
+        "spec": {
+          "macro": 45,
+          "medium": 12,
+          "ratio": "flow60",
+          "short": 3,
+          "sizing": "all",
+          "trigger": "follow"
+        }
+      },
+      {
+        "id": "bdc8e5dd2d97aa",
+        "spec": {
+          "macro": 30,
+          "medium": 14,
+          "ratio": "pressure7",
+          "short": 3,
+          "sizing": "all",
+          "trigger": "follow"
+        }
+      },
+      {
+        "id": "5bef33fb58596f",
+        "spec": {
+          "macro": 60,
+          "medium": 14,
+          "ratio": "reversal60",
+          "short": 3,
+          "sizing": "all",
+          "trigger": "follow"
+        }
+      },
+      {
+        "id": "300cac84bb1333",
+        "spec": {
+          "macro": 60,
+          "medium": 14,
+          "ratio": "reversal60",
+          "short": 4,
+          "sizing": "weak",
+          "trigger": "explicit"
+        }
+      }
+    ]
+  },
+  "fast_end": 0.02,
+  "fast_start": 0.06,
+  "id": "82875f6fa76942",
+  "lookback": 180,
+  "mode": "Retrospective only. Frozen before further sensitivity checks.",
+  "restart": 0.11,
+  "vol_hysteresis": 0.005
+}

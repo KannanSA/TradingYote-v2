@@ -1,0 +1,18 @@
+{
+  "name": "BTC and ETH spot re-entry • 1",
+  "controls": "Original sealed trial and four 8% stop histories stay untouched. Keep both nominal costs and stress, 641.25 USDT each. Only flat entries bypass the two-point drift band. Min 5 USDT and no leverage.",
+  "members": [
+    "ensemble",
+    "trend",
+    "rotation",
+    "forest",
+    "breakout",
+    "logistic",
+    "participation"
+  ],
+  "shadow": "One preselected participation portfolio. Equal weights on original ensemble, 20/10 day breakout and 28-day logistic votes. No switching. All other branches are historical research only.",
+  "timing": "Prior complete UTC daily closes only. Decision normally fills 00:05 UTC or later, with four minutes extra stress delay. Exit if a held asset loses 8% of its regular rebalance open on a minute close. Wait one or five full minutes, then sell at the next available open. Missed decisions carry exposure with standing exits.",
+  "risk": "4x the cushion above 75% of the true lifetime peak, separately for each arm. Volatility target 28%. For the three bull variants, normalize positive votes and allow 56% when both assets close above their 200-day means. No shorting or borrowing. Drawdown at least 25% permanently fails. Do not force entries below the minimum or with no signal.",
+  "tests": "All historical results are exploratory. Report every variant, both costs, up-month capture by compounded geometric monthly means for positive benchmark months, quarterly wins, drawdown and time invested. No winner selection from historical diagnostics.",
+  "evidence": "One separately dated forward comparison. Require both arms net positive and ahead with and without the launch stub, 75% of non-overlapping quarter blocks ahead, 95% daily coverage, stricter adjusted 28-day block bootstrap bound (halve the original annual tail for two prospective studies), and lifetime drawdown strictly under 25%. Only scheduled annual reviews. No automatic promotion or orders."
+}

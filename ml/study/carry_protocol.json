@@ -1,0 +1,52 @@
+{
+  "evaluation": "New public funding & perpetual prices. Dates overlap the earlier spot experiment so confirmation is exploratory.",
+  "start": "2020-10-01",
+  "development": "2021-01-01",
+  "confirmation": "2025-01-01",
+  "end": "2026-12-15",
+  "capital": 641.25,
+  "allocation_per_leg": 0.4,
+  "base_bps": [
+    10,
+    5,
+    2
+  ],
+  "stress_bps": [
+    15,
+    10,
+    5
+  ],
+  "min_notional": [
+    50,
+    20
+  ],
+  "max_qty": [
+    0.005,
+    0.15
+  ],
+  "parameters": {
+    "window_days": [
+      7,
+      30,
+      60
+    ],
+    "entry_mean_bps": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "exit_mean_bps": [
+      0,
+      -0.25
+    ],
+    "tenor_days": [
+      30,
+      90,
+      180
+    ]
+  },
+  "select": "Require positive in each of four development years net, both assets positive in total, no margin breach, positive stress. Pick highest worst stress year, then highest net under stress. Evaluate only this strategy plus the fixed always-on reference on funding confirmation data.",
+  "confirm": "Positive in each year and both assets, at least 5/8 quarters positive, no margin events, drawdown <=10%, stressed net above zero and positive 95% bootstrap lower bound."
+}

@@ -1,0 +1,22 @@
+{
+  "from": "2020-01-01",
+  "late": "2025-01-01",
+  "until": "2026-12-15",
+  "mode": "offline long-only spot in BTCUSDT, ETHUSDT or cash, no leverage, one position",
+  "target_cagr": 0.10,
+  "max_drawdown": 0.25,
+  "min_early_positive_years": 4,
+  "min_late_positive_years": 2,
+  "min_late_positive_quarters": 5,
+  "min_early_trades": 40,
+  "min_late_trades": 12,
+  "min_asset_pnl": 0,
+  "costs_bps": [[10,2],[15,5]],
+  "delay_minutes": [1,5],
+  "screen": "Compare families using only 2020-24. Select a representative for each forecast family and for market rules using risk-adjusted performance, profitable years and stability. Lock before applying any of these to 2025 onward. Original spot study has already examined these dates.",
+  "pass": "Require 10% CAGR in 2020-24, in 2025-26 and continuously. Also require profitable years and trade counts per stage, both assets profitable in both stages, drawdown below 25%, no halts, positive net in each stage with higher costs and delay, positive 95% lower bound on 30-day block bootstrap in the later window. Report all selected finalists and separate any subsequent exploratory search.",
+  "freq_hours": 4,
+  "horizons": [8,24,72,168],
+  "embargo_hours": 24,
+  "seed": 15261
+}

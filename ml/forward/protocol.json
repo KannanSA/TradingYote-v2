@@ -1,0 +1,12 @@
+{
+  "trial": "TradingYote forward 1",
+  "market": "BTCUSDT and ETHUSDT spot, zero-yield cash, no borrowing. Public Binance 1m candles.",
+  "objective": "Net profit above an initially 50/50 BTC and ETH buy-and-hold portfolio after matched costs with strictly less than 25% peak-to-trough loss.",
+  "selection": "One precommitted ensemble. No picking winners or changing thresholds on the path. Earlier 2017-2026 prices are research only.",
+  "signal": "Completed UTC daily closes through yesterday only. Equal trend, rotation, expanding 32-tree forest votes. Refit every 28 UTC days, training excludes the last two closes. Trailing 21/63-day 28% volatility cap and 4x cushion over 76% of peak. Cash unlevered.",
+  "execution": "641.25 USDT each. Model fractional spot trades >=5 USDT, 2 percentage point rebalance band except dropped assets. Base 10 bp fee + 2 bp slippage each side. Stress 15 bp + 5 bp and four more minutes. Mark at net liquidation, worst intraminute high-to-low ordering.",
+  "forward": "Initial partial UTC day included in lifetime profit and drawdown. Future scheduled at 00:05 UTC, at least two minute boundaries after commitment, late decision allowed same day. Never backfill missed forecasts. Carry inventory if no signal. Require contiguous valid paired candles.",
+  "evaluation": "Review only every 365 complete days after launch stub. Both cost cases must show absolute profit and excess return with and without stub, minimum 75% of 91/91/91/92-day blocks beating hold, drawdown strictly below 25% over entire trial and at least 95% full-day decisions committed.",
+  "inference": "Positive lower paired daily log excess bound on each arm. Circular 28-day block bootstrap, 20,000 samples. Review k uses alpha 0.05/(2*k*(k+1)) per arm. Nominal safeguard only.",
+  "failure": "No restart after losses. A drawdown breach disqualifies the trial permanently. Continue research, never submit orders. Stop the research run on a formal pass."
+}

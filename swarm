@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Local forward trial. No order endpoints. Run from the TradingYote checkout."""
+
+import argparse
+import hashlib
+import json
+import os
+import plistlib
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+os.chdir(ROOT)
+STATE = ROOT / "work/forward-test"
+PY = ROOT / ".venv/bin/python"
+label = "com.tradingyote.forward." + hashlib.sha256(str(ROOT).encode()).hexdigest()[:10]
+domain = f"gui/{os.getuid()}"
+key = f"{domain}/{label}"
+launchctl = "/bin/launchctl"
+env = {
+    "PYTHONPATH": str(ROOT / "work/spot-deps"),
+    "PYTHONNOUSERSITE": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "PYTHONUNBUFFERED": "1",
+}
+for k in ("HOME", "PATH", "LANG", "TMPDIR", "SSL_CERT_FILE"):
+    if k in os.environ:
+        env[k] = os.environ[k]
+args = [str(PY), "-m", "ml.forward.worker"]
+log = STATE / "service.log"
+pause = STATE / "paused"
+
+
+def pid():
+    try:
+        n = int((STATE / "worker.pid").read_text())
+        if n < 2:
+            return None
+        result = subprocess.run(
+            ["ps", "-p", str(n), "-o", "command="],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode == 0 and " -m ml.forward.worker" in result.stdout:
+            return n
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def service(*params):
+    return (
+        subprocess.run(
+            [launchctl, *params],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+def status():
+    print("Local forward worker", pid() or "stopped")
+    path = STATE / "status.json"
+    if not path.exists():
+        return
+    d = json.loads(path.read_text())
+    print(
+        d["status"],
+        d["through"],
+        d["minutes"],
+        "closed minutes,",
+        d["days"],
+        "full days",
+    )
+    print(
+        "Review", d["next_review"], "UTC • missed", d["missed"], "• trial", d["id"][:12]
+    )
+    if d["error"]:
+        print(d["error"])
+    for k, p in d["accounts"].items():
+        s, h = p["strategy"], p["hold"]
+        print(
+            f"{k:7}  strategy {s['net']:+.3%}  hold {h['net']:+.3%}  max loss from peak {s['dd']:.3%}"
+        )
+    shadow = d.get("shadow")
+    if shadow and shadow.get("books"):
+        print(
+            "Re-entry paper test",
+            shadow["through"],
+            shadow["minutes"],
+            "closed minutes •",
+            shadow["id"][:12],
+        )
+        for arm, v in shadow["books"].items():
+            a = v["strategy"]
+            print(
+                f"{arm:7}  strategy {a['net']:+.3%}  hold {v['hold']['net']:+.3%}  drawdown {a['dd']:.3%}  fills {a['fills']}"
+            )
+    elif shadow:
+        print("Re-entry test unavailable", shadow.get("error", ""))
+    for section, title in (
+        ("reserve", "Re-entry reserve"),
+        ("breadth", "200-day filter"),
+    ):
+        if d.get(section):
+            report = d[section]
+            print(title, "• exploratory replay through", report["through"], "exclusive")
+            for name, row in report["rows"].items():
+                a = row["base"]
+                print(
+                    f"{name:14} {a['net']:+8.2%}  drawdown {a['dd']:.2%}  upside {a['up_capture']:.1%}  stress DD {row['stress']['dd']:.2%}  last trade {a.get('last_fill', '—')}"
+                )
+    for k, title in (
+        ("fast", "Trailing stop"),
+        ("volPaper", "Volatility budget"),
+        ("fixedPaper", "Frozen allocations • descriptive only"),
+    ):
+        a = d.get(k)
+        if not a:
+            continue
+        if a.get("error"):
+            print(title, "paused", a["error"])
+            continue
+        print(
+            title,
+            "• 4h paper •",
+            a["through"],
+            "•",
+            a["days"],
+            "full days •",
+            a["count"],
+            "decisions •",
+            a["missed"],
+            "missed",
+        )
+        for name, arms in a["rows"].items():
+            target = a["plan"]["weights"]["guarded"][name]["base"]
+            risk = any(p["dd"] >= 0.25 for p in arms.values())
+            review = a["reviews"].get(name)
+            tag = (
+                "risk breach"
+                if risk
+                else "watch only"
+                if a.get("descriptive")
+                else "pending"
+                if not review
+                else "passed review"
+                if review["passed"]
+                else "failed review"
+            )
+            print(
+                f"  {name:10} BTC {target[0]:4.0%} ETH {target[1]:4.0%}  base {arms['base']['net']:+.3%}  stress {arms['stress']['net']:+.3%}  hold {a['hold']['base']['net']:+.3%}  DD {arms['base']['dd']:.3%}  {tag}"
+            )
+    hist = d.get("aggressive")
+    if (
+        hist
+        and d.get("annualVol")
+        and d.get("volOnly")
+        and d.get("volHist")
+        and d.get("annualRisk")
+    ):
+        print(
+            "Exploratory 4h replay • through",
+            hist["through"],
+            "exclusive • hold",
+            f"{hist['hold']['base']['net']:+.2%}",
+        )
+        for label, group in [
+            *hist["rows"].items(),
+            ("volatility", d["volHist"]["rows"]),
+            ("vol only", d["volOnly"]["rows"]),
+            ("annual", d["annualRisk"]["rows"]),
+            ("annual vol", d["annualVol"]["rows"]),
+        ]:
+            for name, arms in group.items():
+                a, b = arms["base"], arms["stress"]
+                risk = "BREACH" if max(a["dd"], b["dd"]) >= 0.25 else ""
+                print(
+                    f"  {label:10} {name:10} net {a['net']:+9.2%}  capture {a['up_capture']:5.1%}  DD {a['dd']:6.2%}  stress DD {b['dd']:6.2%}  ahead {a['wins']}/{a['quarters']}  {risk}"
+                )
+        print("http://127.0.0.1:3210/bull.html")
+    print("http://127.0.0.1:3210/forward.html")
+
+
+def up():
+    for _ in range(55):
+        if pid():
+            time.sleep(0.6)
+            if pid():
+                return True
+        time.sleep(0.1)
+    return False
+
+
+def start():
+    if not (STATE / "lock.json").exists():
+        sys.exit("Missing the trial. Restore the lock, seed and journal together.")
+    pause.unlink(missing_ok=True)
+    if pid():
+        return
+    if (STATE / "status.json").exists() and json.loads(
+        (STATE / "status.json").read_text()
+    )["status"] == "passed":
+        return
+    if sys.platform == "darwin":
+        plist = STATE / (label + ".plist")
+        cfg = {
+            "Label": label,
+            "ProgramArguments": args,
+            "WorkingDirectory": str(ROOT),
+            "EnvironmentVariables": env,
+            "RunAtLoad": True,
+            "KeepAlive": {"SuccessfulExit": False},
+            "ThrottleInterval": 30,
+            "ProcessType": "Background",
+            "StandardOutPath": str(log),
+            "StandardErrorPath": str(log),
+        }
+        plist.write_bytes(plistlib.dumps(cfg))
+        if service("print", key):
+            service("kickstart", key)
+        else:
+            service("bootstrap", domain, str(plist))
+        if up():
+            return
+        service("bootout", key)
+    with log.open("ab") as out:
+        subprocess.Popen(
+            args,
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=out,
+            env=env,
+            start_new_session=True,
+            close_fds=True,
+        )
+    if not up():
+        sys.exit("Check work/forward-test/service.log")
+
+
+def stop():
+    pause.touch()
+    n = pid()
+    if sys.platform == "darwin" and service("print", key):
+        service("bootout", key)
+    if n and pid() == n:
+        os.kill(n, signal.SIGTERM)
+    for _ in range(150):
+        if not pid():
+            return
+        time.sleep(0.1)
+    sys.exit("Still finishing a price request. Check ./swarm status.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "action",
+        choices=(
+            "start",
+            "stop",
+            "status",
+            "resume",
+            "verify",
+            "replay",
+            "test",
+            "lab",
+        ),
+        default="status",
+        nargs="?",
+    )
+    action = parser.parse_args().action
+    if action == "start" or (action == "resume" and not pause.exists()):
+        start()
+    elif action == "stop":
+        stop()
+    elif action in ("verify", "replay", "test", "lab"):
+        for module in {
+            "verify": ["verify", "verify_recovery", "verify_fast"],
+            "replay": ["history"],
+            "lab": ["daily"],
+            "test": [
+                "trend",
+                "rotation",
+                "forest",
+                "review",
+                "tests",
+                "bull_ml",
+                "breakout",
+                "test_reentry",
+                "test_reserve",
+                "fast_trend",
+                "fast_rotation",
+                "fast_ml",
+                "test_fast",
+                "progress",
+            ],
+        }[action]:
+            subprocess.run(
+                [str(PY), "-W", "error", "-m", "ml.forward." + module],
+                env=env,
+                check=True,
+            )
+        sys.exit(0)
+    status()

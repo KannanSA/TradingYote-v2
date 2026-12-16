@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradingYote · Spot forward test</title>
+<style>
+:root{color-scheme:dark;--line:#ffffff15;--muted:#bbbdd1;--rose:#ff7098;--violet:#a9a6ff;--green:#69e8bd;--gold:#ffcc89}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 79% -12%,#3e243b 0%,transparent 49%),#11121c;color:#f7f6ff;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:22px 28px 60px}
+header,.flex,.brand,.row,.switch,.cap,.legend,.key,.meta{display:flex;align-items:center}
+header,.row,.cap,.meta{justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}
+.brand{font-weight:650;gap:12px}
+.brand b{display:grid;place-items:center;background:linear-gradient(135deg,#ff819b,#f5205f);height:32px;width:32px;border-radius:10px;font-size:22px}
+.brand span,small,.muted,p,.meta,.caption,th,footer{color:var(--muted)}
+.brand span{font-size:13px;font-weight:400}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.flex{gap:8px}
+.pill,.kicker{font-weight:600;font-size:11px;letter-spacing:.065em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#ffffff08;border:1px solid var(--line);border-radius:20px;min-height:28px;padding:5px 11px;white-space:nowrap}
+.pill .dot{box-shadow:0 0 0 3px #ffffff0b}
+.kicker{color:#ffb3c7}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong{font-weight:600;line-height:1.16;letter-spacing:-.028em}
+h1{font-size:clamp(28px,4.3vw,40px);letter-spacing:-.042em}
+h2{font-size:18px}
+h3{font-size:16px}
+p{font-size:14px;line-height:1.56}
+.lead{margin-top:7px;color:#dcdbeb}
+small,.meta,.caption,footer{font-size:12px;line-height:1.55}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.box{background:linear-gradient(130deg,#222431,#1b1c29);border:1px solid #ffffff14;border-radius:19px;padding:21px 23px;min-width:0}
+.stack{display:grid;gap:14px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.notice{overflow-wrap:anywhere;color:var(--gold);padding:12px 15px;font-size:13px;border:1px solid #f4ba6738;border-radius:12px;background:#efaa410b;margin-top:16px}
+.notice.bad{color:#ff99ae;border-color:#ff688e55;background:#ff497b0d}
+.good{color:var(--green)}
+.bad{color:#ff829e}
+.wait{color:var(--gold)}
+.rose{color:var(--rose)}
+.violet{color:var(--violet)}
+.progressCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);align-items:center;gap:30px;background:linear-gradient(120deg,#312338,#242232 58%,#202231)}
+.phase{margin:9px 0 5px;font-size:23px;letter-spacing:-.035em}
+.days{font-size:22px;font-weight:630;letter-spacing:-.03em}
+.days small{font-weight:450;letter-spacing:0}
+.progress{position:relative;overflow:hidden;margin:10px 0 9px;height:7px;border-radius:6px;background:#ffffff16}
+.progress span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff5484,#ff95b4)}
+.progress:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 2px),#242332 calc(25% - 2px),#242332 25%)}
+.switch{gap:3px;background:#0b0c15a3;border:1px solid #ffffff18;border-radius:12px;padding:4px}
+button{font-family:inherit;color:#cccddd;font-size:12px;font-weight:550;border:0;background:transparent;border-radius:8px;cursor:pointer;padding:8px 13px}
+button[aria-pressed=true]{color:white;background:#3b3d50;box-shadow:0 2px 5px #10121b66}
+button:hover{color:white;background-color:#ffffff10}
+button:focus-visible,summary:focus-visible,.plot:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:17px 0 0}
+.kpis strong{display:block;font-size:clamp(22px,2.9vw,34px);letter-spacing:-.042em;margin:4px 0}
+.kpis small{display:block}
+.rule{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+tr{border-bottom:1px solid var(--line)}
+tr:last-child{border:0}
+td,th{text-align:right;padding:10px 2px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:500;font-size:12px}
+td:first-child{color:#e7e6f5}
+th:last-child,td:last-child{padding-right:0}
+.key{gap:7px}
+.key i,.legend i{display:inline-block;height:8px;width:8px;border-radius:2px;background:currentColor;flex:none}
+.legend{gap:14px;flex-wrap:wrap;font-size:12px;color:#d0d1e3}
+.legend i{vertical-align:middle;width:14px;height:3px;margin-right:5px}
+.plot{position:relative;height:220px;margin-top:12px;touch-action:pan-y}
+svg{display:block;width:100%;height:100%}
+#tooltip{background:#11131ef5;color:white;border:1px solid #ffffff28;box-shadow:0 2px 10px #0002;border-radius:9px;font-size:12px;position:absolute;top:0;left:0;padding:8px 11px;white-space:pre;line-height:1.72;pointer-events:none}
+.allocation{display:flex;background:#ffffff10;border-radius:6px;overflow:hidden;gap:0;height:10px;margin:19px 0 12px}
+.allocation span+span{box-shadow:inset 1px 0 #222432}
+.assets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.assets strong{font-size:19px;display:block;margin-top:4px}
+.assets small{display:flex;gap:7px;align-items:center}
+.btc{color:#f8b465}.eth{color:#a4a9ff}.cash{color:#7ed5cc}
+.list{display:grid;gap:0;margin:9px 0 0}
+.list div{font-size:13px;border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.list div:last-child{border:none}
+dt{color:var(--muted)}
+dd{margin:0;text-align:right}
+#limits p,.box h2+p,.box h3+p{margin-top:7px;font-size:13px}
+#limits b{font-weight:600;color:#f8f7ff}
+#limits .hard{margin-top:12px;color:#f6bece}
+#limits dd{font-weight:570;white-space:nowrap}
+#limits dt{color:#dedff0}
+details summary{cursor:pointer;font-size:13px;font-weight:550}
+details[open] summary{margin-bottom:10px}
+details .caption{margin-top:10px}
+#history{border-style:dashed;border-color:#ffffff32;background:#171925}
+#history .kicker{color:#adaeff;margin-bottom:7px}
+#history .caption{margin-top:12px}
+.overflow{max-width:100%;overflow:auto}
+#hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;word-break:break-all}
+footer{padding:7px 3px;line-height:1.7}
+@media(max-width:800px){
+main{padding:16px 14px 38px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.progressCard{gap:18px;grid-template-columns:minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box{padding:17px}
+.brand span,.desktop{display:none}
+header{margin-bottom:20px;padding-bottom:15px}
+.kpis strong{font-size:26px}
+.plot{height:190px}
+h2{font-size:17px}
+}
+@media(max-width:560px){
+.switch{width:100%}
+.switch button{flex:1;padding:9px 4px}
+.stack{margin-top:17px;gap:12px}
+.grid{gap:12px}
+.phase{font-size:21px}
+.meta{gap:5px}
+th,td{font-size:12px;padding:9px 2px}
+.cap{gap:10px}
+.brand{gap:8px;font-size:14px}
+.pill{font-size:10px;letter-spacing:.045em}
+.kpis small{font-size:11px}
+}
+@media(max-width:380px){
+main{padding:12px 10px 32px}.box{padding:13px}.kpis strong{font-size:22px}
+.kpis{column-gap:8px}th,td{font-size:11px}.list div{font-size:12px}
+.brand b{height:28px;width:28px}.pill{padding:5px 8px}
+}
+#compare td,#compare th{padding-right:12px}#compare th:last-child,#compare td:last-child{padding-right:0}#compare .caption,#newAccount .caption{margin:8px 0 0}#newAccount{background:linear-gradient(118deg,#242539,#1c1e2d)}#compVerdict{color:#ffcca2}#captureTable tbody tr:last-child{border-top:1px solid #ffffff45} #compare .switch button{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><b>¥</b>TradingYote <span>/ &nbsp; Forward research</span></div>
+  <div class="flex"><small id="freshTime" class="desktop"></small><div class="pill wait" id="connection" role="status"><i class="dot"></i><span id="feed">Connecting</span></div></div>
+</header>
+<div class="cap">
+  <h1>BTC &amp; ETH forward test</h1>
+  <span class="kicker">Paper trading &nbsp;·&nbsp; Spot only</span>
+</div>
+<p class="lead">Each portfolio starts with 641.25 USDT and has a matching 50/50 BTC and ETH buy-and-hold account. &nbsp;<a href="#compare" style="color:#ff95af;text-decoration:none;white-space:nowrap">Compare re-entry rules ↓</a> &nbsp; <a href="/bull.html" id="bullLink" style="color:#ff95af;text-decoration:none;white-space:nowrap">Bull market lab ↗</a></p>
+<div id="notice" hidden class="notice" role="alert"></div>
+<div class="stack" id="empty"><section class="box"><h2 id="emptyTitle">Waiting for a snapshot</h2><p id="emptyText">Reading the local paper accounts…</p></section></div>
+<div class="stack" id="dashboard" hidden>
+  <section class="box" id="newAccount" hidden>
+    <div class="row"><div><div class="kicker">Second forward test · Participation</div><h2 style="margin-top:4px">Re-entry portfolio</h2></div><small id="secondClock"></small></div>
+    <p id="secondStatus" class="caption"></p>
+    <div class="overflow"><table aria-label="Forward re-entry book">
+      <thead><tr><th>Costs</th><th>Portfolio</th><th>Buy &amp; hold</th><th>Drawdown</th><th>Fills</th></tr></thead>
+      <tbody id="shadowRows"></tbody>
+    </table></div>
+    <p class="caption" id="secondTarget"></p>
+    <details style="margin-top:12px"><summary>How this portfolio is tested</summary>
+      <p class="caption">The original ensemble, the breakout rule and the logistic model each get one vote. Exposure can increase when both coins close above their 200-day averages. A standing exit reacts to a drop of 8% from the regular rebalance open.</p>
+      <p class="caption">This portfolio has its own start time and buy-and-hold comparison. It uses the same annual requirements as the first test with a stricter confidence check. The historical replay breached the 25% drawdown limit under both cost assumptions. Its new results are still under observation.</p>
+      <p class="caption" id="secondId" style="overflow-wrap:anywhere"></p>
+    </details>
+  </section>
+  <section class="box progressCard">
+    <div aria-live="polite">
+      <div class="kicker">Original forward test · <span id="stage">Forward observations</span></div>
+      <h2 id="result" class="phase"></h2>
+      <p id="summary"></p>
+    </div>
+    <div>
+      <div class="row"><div class="days" id="days"></div><small id="next"></small></div>
+      <div class="progress" id="progress" role="progressbar" aria-label="Full UTC days toward annual review"><span id="bar"></span></div>
+      <div class="meta"><span id="observed"></span><span id="missed"></span></div>
+    </div>
+  </section>
+  <section class="box">
+    <div class="cap">
+      <h2>Original forward accounts</h2>
+      <div class="switch" role="group" aria-label="Trading cost assumption">
+        <button data-cost="base" aria-pressed="true">Base · 12 bps</button>
+        <button data-cost="stress" aria-pressed="false">Stress · 20 bps</button>
+      </div>
+    </div>
+    <div class="kpis" aria-live="polite">
+      <div><small>Strategy · USDT</small><strong id="balance"></strong><small id="gain"></small></div>
+      <div><small>Buy &amp; hold · USDT</small><strong id="hold"></strong><small id="passiveGain"></small></div>
+      <div><small>Return difference</small><strong id="edge"></strong><small>Percentage points</small></div>
+      <div><small>Max drawdown</small><strong id="dd"></strong><small id="limit"></small></div>
+    </div>
+    <div class="rule" id="chartPanel" hidden>
+      <div class="row"><div class="legend"><span><i class="rose"></i>Strategy</span><span><i class="violet"></i>Buy &amp; hold</span></div><small>Base costs · USDT</small></div>
+      <div class="plot" tabindex="0" id="chart" aria-label="Base account values. Use left and right arrow keys to inspect observations.">
+        <svg id="plot" role="img" aria-label="Base account equity over time"></svg>
+        <div id="tooltip" hidden></div>
+      </div>
+    </div>
+    <p class="caption rule" id="costText"></p>
+    <table aria-label="Forward account breakdown">
+      <thead><tr><th>Account</th><th>Return</th><th>Drawdown</th><th>Cost¹</th><th>Fills</th></tr></thead>
+      <tbody id="accounts"></tbody>
+    </table>
+    <div class="caption">¹ Paid trading costs in USDT. The estimated closing cost is included in account values only. Drawdown uses the conservative high-to-low bound within each minute.</div>
+  </section>
+  <div class="grid">
+    <section class="box">
+      <div class="row"><h2>Target allocation</h2><small id="signalDay"></small></div>
+      <div id="allocBar" class="allocation" aria-hidden="true"></div>
+      <div class="assets">
+        <div><small><i class="dot btc"></i>Bitcoin</small><strong id="btc"></strong></div>
+        <div><small><i class="dot eth"></i>Ether</small><strong id="eth"></strong></div>
+        <div><small><i class="dot cash"></i>Cash</small><strong id="cash"></strong></div>
+      </div>
+      <div class="rule">
+        <table aria-label="Model votes"><thead><tr><th>Model</th><th>BTC</th><th>ETH</th><th>Cash</th></tr></thead><tbody id="votes"></tbody></table>
+        <p class="caption">Votes show each model’s preferred allocation. The target can differ from the amounts actually held.</p>
+      </div>
+      <dl class="list">
+        <div><dt>Signal recorded</dt><dd id="committed"></dd></div>
+        <div><dt>Base entry time</dt><dd id="entry"></dd></div>
+        <div><dt>Model vintage</dt><dd id="refit"></dd></div>
+      </dl>
+    </section>
+    <section class="box" id="limits">
+      <div class="row"><h2>Review criteria</h2><span class="kicker">Both cost cases</span></div>
+      <p>Each review needs another 365 complete UTC days. Returns must clear both targets with and without the partial launch day.</p>
+      <dl class="list">
+        <div><dt>Net return</dt><dd>Above zero</dd></div>
+        <div><dt>Return vs. buy &amp; hold</dt><dd>Ahead</dd></div>
+        <div><dt>Nonoverlapping quarters won</dt><dd>At least 75%</dd></div>
+        <div><dt>Maximum drawdown</dt><dd>Below 25%</dd></div>
+        <div><dt>Decisions committed</dt><dd>At least 95%</dd></div>
+      </dl>
+      <p>Quarter blocks last 91, 91, 91 and 92 days. The adjusted bootstrap lower bound for paired excess return must also exceed zero.</p>
+      <p class="hard">A strategy drawdown of 25% or more in either case permanently fails this test.</p>
+    </section>
+  </div>
+  <section class="box" id="compare" hidden>
+    <div class="row"><div><div class="kicker">Historical experiments · No automatic selection</div><h2 style="margin-top:5px">Re-entry and bull markets</h2></div>
+    <div class="switch" role="group" aria-label="Historical cost assumption"><button data-recost="base" aria-pressed="true">Base · 12 bps</button><button data-recost="stress" aria-pressed="false">Stress · 20 bps</button></div></div>
+    <div class="row" style="margin:14px 0 8px">
+      <div class="switch" role="group" aria-label="Historical rule set">
+        <button data-rule="recovery" aria-pressed="false">Re-entry</button>
+        <button data-rule="reserve" aria-pressed="true">Reserve</button>
+        <button data-rule="breadth" aria-pressed="false">200-day filter</button>
+      </div>
+      <small id="compPeriod"></small>
+    </div>
+    <p class="caption" id="compareText"></p>
+    <div class="overflow" style="margin-top:8px">
+      <table aria-label="Bull market results" id="captureTable"><thead><tr>
+        <th>Model</th><th>Net return</th><th>Max DD</th><th>Upside capture</th><th>Quarters won</th><th>Avg. invested</th>
+      </tr></thead><tbody id="compRows"></tbody></table>
+    </div>
+    <p class="caption" id="compFoot" style="margin-top:10px"></p>
+    <p class="caption" id="compVerdict" style="margin-top:7px"></p>
+    <details class="rule"><summary>Which orders were blocked?</summary>
+      <p class="caption">After the old simulation went entirely to cash, the 2% rebalance threshold blocked affordable entries. This comparison uses the earlier targets on those flat dates, followed by actual trading activity in the selected replay.</p>
+      <div class="overflow"><table><thead><tr><th>Model</th><th>Old blocks</th><th id="whenTrade">Last trade</th><th>Entries</th><th>Risk holds</th></tr></thead><tbody id="cashAudit"></tbody></table></div>
+      <p class="caption">Risk holds count days when the available loss budget could not fund the proposed order. The simulated minimum stays at 5 USDT. A positive vote is required. Positions too small to sell can still move with the market.</p>
+    </details>
+  </section>
+<section class="box" id="history" hidden>
+    <div class="kicker">Historical diagnostic only</div>
+    <div class="row"><h2>Original portfolio replay</h2><small id="historyPeriod"></small></div>
+    <p>The locked rules exceeded 25% drawdown during the March 2020 sell-off and then stayed in cash. These dates are excluded from the forward review.</p>
+    <div class="overflow">
+      <table aria-label="Historical diagnostic"><thead><tr><th>Cost case</th><th>Strategy</th><th>Buy &amp; hold</th><th>Strategy DD</th><th>Hold DD</th></tr></thead><tbody id="past"></tbody></table>
+    </div>
+    <p class="caption">DD denotes maximum drawdown. Returns include simulated costs.</p>
+  </section>
+  <section class="box" id="lab" hidden>
+    <div class="kicker">Exploratory · Daily replay</div>
+    <div class="row" style="margin-top:7px"><h2>Earlier exit rules</h2><small id="labDate"></small></div>
+    <p>Here each model moves to cash if a held asset closes a minute at least 8% below its daily rebalance price. These four experiments cannot change the forward test.</p>
+    <div class="overflow"><table aria-label="Historical results of intraday exits">
+      <thead><tr><th>Model</th><th>Base</th><th>Base DD</th><th>Stress</th><th>Stress DD</th><th>Wins</th></tr></thead>
+      <tbody id="models"></tbody>
+    </table></div>
+    <p class="caption" id="labNote"></p>
+    <p class="caption">Wins count calendar periods ahead of buy &amp; hold under both cost assumptions. The last period may be incomplete. DD denotes maximum drawdown.</p>
+  </section>
+  <section class="box" id="rolling" hidden>
+    <div class="kicker">Exploratory · 365 days</div>
+    <div class="row" style="margin-top:7px"><h2>Recent market replay</h2><small id="rollDate"></small></div>
+    <p>Each model starts with a fresh balance at the beginning of this window. These daily windows overlap, so they cannot count as independent wins.</p>
+    <div class="overflow"><table aria-label="Recent historical results">
+      <thead><tr><th>Model</th><th>Base</th><th>Base DD</th><th>Stress</th><th>Stress DD</th></tr></thead>
+      <tbody id="rollRows"></tbody>
+    </table></div>
+    <p class="caption" id="rollNote"></p>
+  </section>
+  <details class="box">
+    <summary>Test record and data coverage</summary>
+    <dl class="list">
+      <div><dt>Launch</dt><dd id="launch"></dd></div>
+      <div><dt>Data cutoff, exclusive</dt><dd id="through"></dd></div>
+      <div><dt>Last heartbeat</dt><dd id="heartbeat"></dd></div>
+      <div><dt>Monitor status</dt><dd id="monitor"></dd></div>
+    </dl>
+    <p class="caption">Test identifier · SHA-256</p>
+    <div id="hash"></div>
+  </details>
+</div>
+<footer class="meta"><span id="stamp"></span><span id="refresh"></span></footer>
+</main>
+<script>
+"use strict";
+const embedded = null;
+if (embedded) document.getElementById('bullLink').href='Bull-lab.html';
+const $=id=>document.getElementById(id);
+const put=(id,value)=>{$(id).textContent=value};
+const num=Number.isFinite;
+const fmt=(x,d=2)=>num(x)?x.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const signed=(x,sign=true)=>num(x)?(x<0?"−":x>0&&sign?"+":"")+fmt(Math.abs(x)*100):"—";
+const pct=(x,sign=true)=>num(x)?signed(x,sign)+"%":"—";
+const effect=x=>num(x)&&x!==0?(x<0?"bad":"good"):"";
+const loss=x=>num(x)?pct(-Math.abs(x)):"—";
+const clock=value=>{
+  if(!value)return "—";
+  const date=new Date(value);
+  return num(+date)?date.toISOString().slice(0,16).replace("T"," ")+" UTC":"—";
+};
+const day=value=>value&&num(Date.parse(value))?new Date(value).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"—";
+const snap=location.protocol==="file:";
+let record=null,fetchError=false,cost="base",source="server",loading=false;
+const breaches=new Set();
+function row(body,cells){
+  const tr=document.createElement("tr");
+  cells.forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=Array.isArray(v)?v[0]:v;
+    if(Array.isArray(v))td.className=v[1];
+    tr.append(td);
+  });
+  $(body).append(tr);
+}
+function getWeights(a){
+  if(!Array.isArray(a)||a.length!==2||!a.every(v=>num(v)&&v>=0)||a[0]+a[1]>1.000001)return [null,null,null];
+  return [a[0],a[1],Math.max(0,1-a[0]-a[1])];
+}
+const share=x=>num(x)?fmt(x*100,1)+"%":"—";
+function allocation(s){
+  put("signalDay",s?.asof?"As of "+day(s.asof):"No committed signal");
+  const w=getWeights(s?.weights);
+  $("allocBar").replaceChildren();
+  ["btc","eth","cash"].forEach((id,i)=>{
+    put(id,share(w[i]));
+    const bar=document.createElement("span");
+    bar.className=id;
+    bar.style.cssText="width:"+((w[i]??0)*100)+"%;background:currentColor";
+    $("allocBar").append(bar);
+  });
+  $("votes").replaceChildren();
+  for(const [k,label] of [["trend","Trend"],["rotation","Rotation"],["forest","Forest"]])
+    row("votes",[label,...getWeights(s?.votes?.[k]).map(share)]);
+  put("committed",clock(s?.committed));
+  put("entry",clock(s?.entry));
+  put("refit",day(s?.refit));
+}
+function accountView(){
+  if(!record)return;
+  const a=record.accounts?.[cost]||{},s=a.strategy||{},b=a.hold||{};
+  document.querySelectorAll("[data-cost]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.cost===cost)));
+  put("balance",fmt(s.end));
+  put("hold",fmt(b.end));
+  for(const [id,n] of [["gain",s.net],["passiveGain",b.net]]){
+    put(id,pct(n)+" net");
+    $(id).className=effect(n);
+  }
+  const diff=num(s.net)&&num(b.net)?s.net-b.net:null;
+  put("edge",signed(diff));
+  $("edge").className=effect(diff);
+  put("dd",loss(s.dd));
+  $("dd").className=s.dd>=.25?"bad":"";
+  put("limit",s.dd>=.25?"25% limit breached":"Strategy · 25% limit");
+  put("costText",cost==="base"?"Each side assumes a 0.10% fee plus 0.02% slippage. Balances include the estimated cost to exit.":"Stress assumes a 0.15% fee plus 0.05% slippage per side, with four extra minutes of execution delay.");
+  $("accounts").replaceChildren();
+  for(const [key,v] of [["Strategy",s],["Buy & hold",b]])
+    row("accounts",[key,[pct(v.net),effect(v.net)],loss(v.dd),fmt(v.cost),fmt(v.fills,0)]);
+  draw();
+}
+function monitorStatus(){
+  const d=record;
+  const now=Date.now()/1000;
+  const offline=source==="embedded";
+  const stale=!num(d?.heartbeat)||now-d.heartbeat>300;
+  const warning=[];
+  let state="",tone="wait";
+  if(!d){
+    state=fetchError?"Unavailable":"Connecting";
+    if(fetchError){
+      put("emptyTitle","Snapshot unavailable");
+      put("emptyText",snap?"This file contains no saved observations. Open the local monitor for the latest data.":"No readable local snapshot is available. Retrying in one minute.");
+    }
+  }else{
+    if(offline)warning.push("Saved snapshot. Values reflect the recorded heartbeat.");
+    if(fetchError&&!snap)warning.push("Refresh failed. Showing the last available snapshot.");
+    if(stale&&!offline&&d.status==="watching")warning.push(num(d.heartbeat)?"Stale heartbeat. The monitor last reported more than five minutes ago.":"Heartbeat unavailable.");
+    if(d.status==="error"||d.error)warning.push("Monitor error. "+(d.error||"Check the local data source."));
+    if(d.status==="paused")warning.push("The local monitor is paused.");
+    if(d.status==="error"){state="Monitor error";tone="bad"}
+    else if(offline){state="Saved snapshot"}
+    else if(fetchError){state="Refresh failed"}
+    else if(stale&&d.status==="watching"){state="Stale heartbeat"}
+    else if(d.status==="paused"){state="Paused"}
+    else if(d.status==="passed"){state="Stopped"}
+    else if(d.status==="watching"){state="Watching";tone="good"}
+    else state="Unknown status";
+    put("stamp","Heartbeat · "+clock(d.heartbeat*1000));
+    put("freshTime",num(d.heartbeat)?clock(d.heartbeat*1000):"");
+  }
+  put("feed",state);
+  $("connection").className="pill "+tone;
+  put("notice",warning.join(" "));
+  $("notice").hidden=!warning.length;
+  $("notice").className="notice"+(tone==="bad"?" bad":"");
+  put("refresh",snap?"Offline · saved data only":"Local feed · refreshes every 60 seconds");
+}
+function review(d){
+  const days=Number.isInteger(d.days)&&d.days>=0?d.days:null;
+  const r=d.review;
+  const key=d.id||d.launched;
+  const dd=["base","stress"].map(k=>d.accounts?.[k]?.strategy?.dd);
+  if(dd.some(v=>num(v)&&v>=.25))breaches.add(key);
+  const failed=breaches.has(key);
+  const reviewed=Number.isInteger(r?.year)&&r.year>0&&days>=365*r.year;
+  const passed=reviewed&&r.passed===true&&dd.every(num)&&d.status==="passed";
+  const stub=days===0;
+  let title="Review pending",message=stub?"The partial launch day contributes to lifetime profit and drawdown. The review clock counts full UTC days only.":"No result is declared between annual reviews.",tone="wait";
+  if(failed){
+    title="Failed · drawdown breach";
+    message="The strategy reached the 25% limit. This test remains disqualified even if the account recovers.";
+    tone="bad";
+  }else if(passed){
+    title="Review "+r.year+" passed";
+    message="Both cost cases met the recorded criteria. This result describes the observed period only.";
+    tone="good";
+  }else if(reviewed&&r.passed===false){
+    title="Review "+r.year+" failed";
+    message="The recorded review did not meet every criterion. The next decision requires another full review period.";
+    tone="bad";
+  }else if(d.status==="passed"){
+    message="Awaiting a complete review record and drawdown figures.";
+  }else if(d.status==="error"){
+    message="The monitor reported an error. No new review result is available.";
+  }
+  put("stage",stub?"Launch · partial UTC day":"Forward observations");
+  put("result",title);$("result").className="phase "+tone;
+  put("summary",message);
+  const cycle=passed?r.year:Math.max(1,Math.ceil((days??0)/365),reviewed?r.year+1:1);
+  const end=cycle*365;
+  const remaining=Math.max(0,end-(days??0));
+  $("days").replaceChildren(document.createTextNode(fmt(days,0)+" "));
+  const tag=document.createElement("small");tag.textContent="/ "+fmt(end,0)+" full UTC days";$("days").append(tag);
+  $("bar").style.width=Math.min(100,Math.max(0,1-remaining/365)*100)+"%";
+  $("progress").setAttribute("aria-valuemin",end-365);
+  $("progress").setAttribute("aria-valuemax",end);
+  $("progress").setAttribute("aria-valuenow",days??0);
+  put("next",failed?"Permanently disqualified":passed?"Review complete":"Next review · "+day(d.next_review));
+  put("observed",fmt(d.minutes,0)+(d.minutes===1?" minute observed":" minutes observed"));
+  put("missed",fmt(d.missed,0)+(d.missed===1?" missed decision":" missed decisions"));
+}
+let rule="reserve", researchCost="base";
+const modelNames={ensemble:"Ensemble",trend:"Trend",rotation:"Rotation",forest:"Forest",breakout:"Breakout",logistic:"Logistic",participation:"Participation",hold:"Buy & hold"};
+const descriptions={
+ recovery:"Fresh entries bypass the 2% drift threshold. A smaller remaining drawdown budget limits each position. A 25% breach fails that account.",
+ reserve:"A separate cash buffer can fund one small re-entry when normal sizing is too small. The portfolio must still be able to absorb losing the entire order.",
+ breadth:"An asset must close above its own 200-day moving average. The cash reserve can still fund a small re-entry."
+};
+function experiments(data){
+ const live=data.shadow;
+ $("newAccount").hidden=!live;
+ if(live){
+   $("shadowRows").replaceChildren();
+   put("secondStatus",live.error||"");
+   put("secondClock","");put("secondId","");put("secondTarget","");
+   if(live.books){
+     const overdue=Date.parse(data.through)-Date.parse(live.through)>120000;
+     const breach=Object.values(live.books).some(a=>a.strategy.dd>=.25);
+     const note=breach?"25% drawdown limit breached":live.review?.passed?"Review criteria met":live.review?"Annual review failed":"Review pending";
+     put("secondClock",fmt(live.minutes,0)+" min observed · "+fmt(live.days,0)+" full days");
+     put("secondStatus",(overdue?"Stale observations · ":"")+note+" · "+day(live.next_review)+" next review · "+live.missed+" missed");
+     $("secondStatus").className=(overdue||breach)?"caption bad":"caption";
+     for(const [k,label] of [["base","Base"],["stress","Stress"]]){
+       const b=live.books[k],s=b.strategy;
+       row("shadowRows",[label,[pct(s.net),effect(s.net)],pct(b.hold.net),[loss(s.dd),s.dd>=.25?"bad":""],s.fills]);
+     }
+     const w=getWeights(live.plan?.weights?.base);
+     put("secondTarget",live.plan?.entry==null?"No entry scheduled · keeping existing positions":"Base target · "+share(w[0])+" BTC  /  "+share(w[1])+" ETH  /  "+share(w[2])+" cash · "+(live.plan.strong?"Both above":"At least one at or below")+" the 200-day average");
+     put("secondId","Launched "+clock(live.launched)+" · SHA-256 "+live.id);
+   }
+ }
+ const report=data[rule];
+ $("compare").hidden=!report||!data.recovery;
+ if(!report||!data.recovery)return;
+ document.querySelectorAll("[data-rule]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.rule===rule)));
+ document.querySelectorAll("[data-recost]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.recost===researchCost)));
+ const through=Date.parse(report.through);
+ put("compPeriod",day(report.start)+" – "+day(new Date(through-1).toISOString()));
+ put("compareText",descriptions[rule]);
+ $("compRows").replaceChildren();$("cashAudit").replaceChildren(); put("whenTrade",rule==="recovery"?"Last entry":"Last trade");
+ let passed=0;
+ for(const [name,label] of Object.entries(modelNames)){
+   const pair=report.rows[name],a=pair[researchCost],isHold=name==="hold";
+   if(!isHold&&Object.values(pair).every(v=>v.beats&&v.wins>=.75*v.quarters))passed++;
+   row("compRows",[label,[pct(a.net),effect(a.net)],[loss(a.dd),!isHold&&a.dd>=.25?"bad":""],share(a.up_capture),isHold?"—":a.wins+" / "+a.quarters,share(a.avg_exposure)]);
+   const bar=document.createElement("i");
+   bar.style.cssText="display:block;border-radius:4px;margin:4px 0 0 auto;height:3px;background:"+(isHold?"#a9a6ff":"#ff7098")+";width:"+Math.max(0,Math.min(100,100*a.up_capture))+"%";
+   $("compRows").lastElementChild.children[3].append(bar);
+   if(!isHold){
+     const prior=data.recovery.audit[name]?.[researchCost];
+     const stop=a.insufficient??a.minimum_days;
+     row("cashAudit",[label,prior?fmt(prior.blocked_ge5_days,0):"—",a.last_fill?day(a.last_fill):a.last_entry_utc?day(a.last_entry_utc):"—",fmt(a.entries,0),[fmt(stop,0),stop>0?"wait":""]]);
+   }
+ }
+ const ref=report.rows.hold[researchCost];
+ put("compFoot","Upside capture compares geometric average returns during the "+ref.up_months+" complete months when buy & hold rose. Drawdown uses one-minute highs and lows. Returns include estimated exit costs.");
+ put("compVerdict",(!snap&&Date.now()-through>90000000?"Replay overdue. ":"")+passed+" of 7 models finished profitable, beat holding, won at least 75% of quarters and stayed below 25% drawdown under both cost assumptions. These dates were already used in research.");
+}
+document.querySelectorAll("[data-rule]").forEach(el=>el.onclick=()=>{rule=el.dataset.rule;experiments(record)});
+document.querySelectorAll("[data-recost]").forEach(el=>el.onclick=()=>{researchCost=el.dataset.recost;experiments(record)});
+
+function render(d){
+  experiments(d);
+  record=d;
+  $("dashboard").hidden=false;$("empty").hidden=true;
+  review(d);accountView();allocation(d.signal);
+  put("launch",clock(d.launched));put("through",clock(d.through));
+  put("heartbeat",clock(d.heartbeat*1000));put("monitor",d.status||"—");
+  put("hash",d.id||"—");
+  $("lab").hidden=!d.lab;
+  if(d.lab){
+    const cutoff=Date.parse(d.lab.through);
+    put("labDate",day(d.lab.start)+" – "+day(new Date(cutoff-1).toISOString()));
+    $("models").replaceChildren();
+    for(const m of d.lab.rows){
+      const a=m.accounts.base.strategy,b=m.accounts.stress.strategy;
+      row("models",[m.name[0].toUpperCase()+m.name.slice(1),pct(a.net),loss(a.dd),pct(b.net),loss(b.dd),m.wins+" / "+m.periods]);
+    }
+    const h=d.lab.rows[0].accounts;
+    row("models",["Buy & hold",pct(h.base.hold.net),loss(h.base.hold.dd),pct(h.stress.hold.net),loss(h.stress.hold.dd),"—"]);
+    const late=!snap && Date.now()-cutoff>90000000;
+    put("labNote", (late?"Replay overdue. ":"")+d.lab.fits+" forest fits using only earlier data. The stop rule was added after reviewing the 2020 loss.");
+    $("labNote").className=late?"caption bad":"caption";
+  }
+  $("rolling").hidden=!d.rolling;
+  if(d.rolling){
+    const v=d.rolling;
+    put("rollDate",day(v.start)+" – "+day(new Date(Date.parse(v.through)-1).toISOString()));
+    $("rollRows").replaceChildren();
+    for(const [name,m] of Object.entries(v.accounts)){
+      const a=m.base.strategy,b=m.stress.strategy;
+      row("rollRows",[name[0].toUpperCase()+name.slice(1),pct(a.net),loss(a.dd),pct(b.net),loss(b.dd)]);
+    }
+    const x=v.accounts.ensemble;
+    row("rollRows",["Buy & hold",pct(x.base.hold.net),loss(x.base.hold.dd),pct(x.stress.hold.net),loss(x.stress.hold.dd)]);
+    put("rollNote","The longer intraday-exit simulation last changed its combined account balance on "+day(v.continuous_last_change.ensemble)+". A fresh start changes the risk budget and can change returns substantially.");
+  }
+  $("history").hidden=!d.history;
+  if(d.history){
+    put("historyPeriod",day(d.history.start)+" – "+day(d.history.end));
+    $("past").replaceChildren();
+    for(const [key,label] of [["base","Base"],["stress","Stress"]]){
+      const a=d.history.accounts?.[key]||{};
+      row("past",[label,pct(a.strategy?.net),pct(a.hold?.net),loss(a.strategy?.dd),loss(a.hold?.dd)]);
+    }
+  }
+}
+function draw(){
+  const chart=$("chart"),svg=$("plot"),tip=$("tooltip");
+  const points=Array.isArray(record?.series)?record.series.filter(p=>Array.isArray(p)&&num(Date.parse(p[0]))&&num(p[1])&&num(p[2])):[];
+  const n=points.length;
+  $("chartPanel").hidden=cost!=="base"||n<2||Date.parse(points[n-1][0])<=Date.parse(points[0][0]);
+  if($("chartPanel").hidden)return;
+  const times=points.map(p=>Date.parse(p[0]));
+  const width=svg.clientWidth,height=svg.clientHeight;
+  const L=width<470?54:66,R=width-5,B=height-24;
+  const first=times[0],range=times[n-1]-first;
+  let lo=Infinity,hi=-Infinity;
+  for(const p of points){lo=Math.min(lo,p[1],p[2]);hi=Math.max(hi,p[1],p[2])}
+  const pad=Math.max(.025,(hi-lo)*.07);lo-=pad;hi+=pad;
+  const X=i=>L+(R-L)*(times[i]-first)/range,Y=p=>9+(B-9)*(hi-p)/(hi-lo);
+  const label=(x,y,txt,anchor="start")=>'<text x="'+x+'" y="'+y+'" fill="#b9bace" text-anchor="'+anchor+'" font-size="11">'+txt+'</text>';
+  let out="";
+  for(let j=0;j<=4;j++){
+    const p=hi-(hi-lo)*j/4,y=Y(p);
+    out+='<path stroke="#ffffff15" d="M'+L+' '+y+'H'+R+'"/>'+label(0,y+4,fmt(p,hi>9999?0:2));
+  }
+  const long=range>=86400000;
+  const axisTime=i=>new Date(times[i]).toISOString().slice(long?0:11,long?10:16);
+  out+=label(L,height-3,axisTime(0))+label(R,height-3,axisTime(n-1),"end");
+  if(width>=480&&n>2){
+    const midpoint=new Date(first+range/2).toISOString().slice(long?0:11,long?10:16);
+    out+=label((L+R)/2,height-3,midpoint,"middle");
+  }
+  for(const k of [2,1]){
+    const line=points.map((p,i)=>X(i).toFixed(2)+","+Y(p[k]).toFixed(2)).join(" ");
+    out+='<polyline fill="none" stroke="'+(k===1?"#ff7098":"#a9a6ff")+'" stroke-width="1.9" points="'+line+'"/>';
+  }
+  svg.innerHTML=out+'<path id="cursor" stroke="#ffffff77"/>';
+  tip.hidden=true;
+  let index=n-1;
+  function show(i){
+    index=Math.max(0,Math.min(n-1,i));
+    const u=X(index);
+    $("cursor").setAttribute("d","M"+u+" 7V"+B);
+    tip.textContent=clock(points[index][0])+"\nStrategy   "+fmt(points[index][1])+"\nBuy & hold   "+fmt(points[index][2]);
+    tip.hidden=false;
+    tip.style.left=Math.max(0,Math.min(width-tip.offsetWidth,u+9))+"px";
+  }
+  function hide(){tip.hidden=true;$("cursor").setAttribute("d","")}
+  chart.onpointermove=e=>{
+    const target=first+range*(e.clientX-svg.getBoundingClientRect().left-L)/(R-L);
+    let a=0,b=n-1;
+    while(a<b){let m=(a+b)>>1;if(times[m]<target)a=m+1;else b=m}
+    show(a>0&&target-times[a-1]<times[a]-target?a-1:a);
+  };
+  chart.onpointerleave=hide;chart.onblur=hide;
+  chart.onkeydown=e=>{
+    if(e.key==="Escape")hide();
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+      e.preventDefault();show(index+(e.key==="ArrowRight"?1:-1));
+    }
+  };
+}
+async function refresh(){
+  if(loading)return;
+  loading=true;
+  try{
+    if(snap){
+      source="embedded";
+      if(!embedded)throw new Error("No snapshot");
+      render(embedded);
+    }else{
+      const response=await fetch("/forward-data.js",{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      if(!response.ok)throw new Error("Data unavailable");
+      const d=await response.json();
+      if(!d||typeof d.status!=="string")throw new Error("Invalid snapshot");
+      source="server";
+      render(d);
+    }
+    fetchError=false;
+  }catch{
+    fetchError=true;
+    if(!record&&embedded){source="embedded";render(embedded)}
+  }finally{
+    loading=false;
+    monitorStatus();
+  }
+}
+document.querySelectorAll("[data-cost]").forEach(el=>el.onclick=()=>{cost=el.dataset.cost;accountView()});
+window.addEventListener("resize",()=>{if(record)draw()});
+monitorStatus();refresh();
+if(!snap)setInterval(refresh,60000);
+setInterval(monitorStatus,10000);
+</script>
+</body>
+</html>

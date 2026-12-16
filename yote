@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Local supervisor for the two paper-only launch modes."""
+
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+import urllib.request
+
+root = Path(__file__).resolve().parent
+os.chdir(root)
+work = root / "work"
+work.mkdir(exist_ok=True)
+state = work / "local.json"
+server = root / "dashboard/gateway.mjs"
+agent = root / "ml/agent.py"
+portfolio = root / "ml/portfolio/live_bot.py"
+engine = root / "build/engine"
+url = "http://127.0.0.1:3210"
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "action",
+    choices=["start", "stop", "status", "terminal", "ping"],
+    nargs="?",
+    default="start",
+)
+parser.add_argument("--mode", choices=["paper", "synthetic"], default="paper")
+parser.add_argument("--record", type=Path)
+parser.add_argument(
+    "--no-agent",
+    action="store_true",
+    help="Use the original paper strategy without the local Qwen filter.",
+)
+args = parser.parse_args()
+research = args.mode == "paper" and not args.no_agent
+# A local trial survives app restarts. Respect an explicit ./swarm stop.
+if (
+    args.action == "start"
+    and args.mode == "paper"
+    and (work / "forward-test/enabled").exists()
+    and (root / "swarm").exists()
+):
+    subprocess.run([str(root / "swarm"), "resume"], check=False, stdout=subprocess.DEVNULL)
+if args.action in ["status", "ping", "terminal"]:
+    os.environ["PORT"] = "3210"
+    os.execlp(
+        "node",
+        "node",
+        "dashboard/terminal.mjs",
+        *([args.action] if args.action != "terminal" else []),
+    )
+
+
+def matches(pid, filename):
+    if not isinstance(pid, int) or pid < 2:
+        return False
+    result = subprocess.run(
+        ["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True
+    )
+    return result.returncode == 0 and str(filename) in result.stdout
+
+
+def shutdown(info):
+    subprocess.run([str(root / "phone"), "stop"], check=False)
+    for key, filename in [
+        ("engine", engine),
+        ("gateway", server),
+        ("agent", agent),
+        ("portfolio", portfolio),
+    ]:
+        pid = info.get(key)
+        if matches(pid, filename):
+            os.kill(pid, signal.SIGTERM)
+            for _ in range(120):
+                if not matches(pid, filename):
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError(f"{key} still stopping, inspect work/{key}.log")
+    state.unlink(missing_ok=True)
+
+
+if state.exists():
+    info = json.loads(state.read_text())
+    if (
+        args.action == "start"
+        and matches(info["engine"], engine)
+        and matches(info["gateway"], server)
+    ):
+        if (
+            info["mode"] != args.mode
+            or args.record
+            or research != bool(info.get("agent"))
+        ):
+            sys.exit(
+                "Stop the running session with ./yote stop before changing modes or recording."
+            )
+        if research and not matches(info["agent"], agent):
+            sys.exit(
+                "Research process stopped. Restart with ./yote stop and ./yote start."
+            )
+        if info.get("portfolio") and not matches(info["portfolio"], portfolio):
+            sys.exit(
+                "Portfolio bot process stopped. Restart with ./yote stop and ./yote start."
+            )
+        print(info["mode"], url)
+        sys.exit(0)
+    shutdown(info)
+if args.action == "stop":
+    print("Local services stopped")
+    sys.exit(0)
+if not engine.exists() or not (root / "dashboard/out/index.html").exists():
+    sys.exit("Run ./setup.sh first.")
+if args.record and args.record.exists():
+    sys.exit("Choose a new recording path")
+env = {**os.environ, "PORT": "3210", "HOST": "127.0.0.1"}
+for key in (
+    "RELAY_KEY",
+    "RELAY_URL",
+    "RELAY_ONLY",
+    "BINANCE_SECRET",
+    "BINANCE_KEY",
+    "YOTE_ALLOW_LIVE",
+    "K_SERVICE",
+):
+    env.pop(key, None)
+procs = {}
+info = {"mode": args.mode}
+try:
+    if research:
+        (work / "research.json").unlink(missing_ok=True)
+    python_bin = (
+        str(root / ".venv/bin/python")
+        if (root / ".venv/bin/python").exists()
+        else sys.executable
+    )
+    for name, cmd in [
+        ("gateway", ["node", str(server)]),
+        (
+            "engine",
+            [str(engine), "--mode", args.mode]
+            + (["--research", str(work / "research.json")] if research else [])
+            + (["--record", str(args.record.resolve())] if args.record else []),
+        ),
+        (
+            "portfolio",
+            [python_bin, str(portfolio), "--watch", "--mode", args.mode]
+            + ([] if research else ["--no-qwen"]),
+        ),
+    ] + (
+        [("agent", [python_bin, str(agent), "--watch"])]
+        if research
+        else []
+    ):
+        with open(work / (name + ".log"), "ab") as log:
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+                env=env,
+            )
+            procs[name] = proc
+            info[name] = proc.pid
+    for _ in range(50):
+        time.sleep(0.1)
+        for name, proc in procs.items():
+            if proc.poll() is not None:
+                raise RuntimeError(f"See work/{name}.log")
+        try:
+            with urllib.request.urlopen(url + "/healthz", timeout=0.5) as r:
+                if r.read() == b"ok":
+                    break
+        except OSError:
+            pass
+    else:
+        raise RuntimeError("Dashboard failed its startup check")
+    state.write_text(json.dumps(info))
+    print(args.mode, url)
+except BaseException:
+    for proc in procs.values():
+        if proc.poll() is None:
+            proc.terminate()
+    raise

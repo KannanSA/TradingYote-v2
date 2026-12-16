@@ -1,0 +1,14 @@
+**
+!engine/
+!engine/**
+!ml/
+!ml/*.onnx
+!dashboard/
+!dashboard/app/
+!dashboard/app/**
+!dashboard/public/
+!dashboard/public/**
+!dashboard/*.json
+!dashboard/*.mjs
+!infra/
+!infra/Dockerfile

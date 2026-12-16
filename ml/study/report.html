@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¥ TradingYote · Historical research</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -15%,#392337,transparent 53%),#11121c;color:#f7f6ff;font:15px/1.48 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+main{max-width:1130px;margin:auto;padding:22px 28px 60px}header,.row,.chooser,.kpis,.brand,.legend{display:flex;align-items:center;gap:12px}header,.row,.chooser{justify-content:space-between}
+header{margin:0 0 24px;border-bottom:1px solid #ffffff17;padding-bottom:18px;font-weight:600}.brand b{display:grid;place-items:center;background:linear-gradient(135deg,#ff819b,#f5205f);height:32px;width:32px;border-radius:10px;font-size:22px}.brand span,small,p,footer,summary{color:#b8b8ca;font-size:13px;font-weight:400}.status{color:#ffc5d3;font-size:12px;letter-spacing:.03em}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,39px);font-weight:600;letter-spacing:-.04em;line-height:1.15;margin-bottom:8px}h2{font-size:17px;font-weight:600;letter-spacing:-.02em}p{font-size:14px;max-width:850px;line-height:1.62}h1+p{color:#ccccda}
+.chooser{margin:24px 0 14px;flex-wrap:wrap}button,select{border:0;background:transparent;color:#bbbbcf;font:500 13px system-ui;border-radius:9px;padding:10px 15px;cursor:pointer}
+.switch{display:flex;gap:3px;background:#0b0c15a3;border:1px solid #ffffff18;border-radius:13px;padding:4px}
+button[aria-pressed=true]{color:white;background:#3b3d50;box-shadow:0 2px 5px #10121b66}
+button:hover{color:white;background:#ffffff0d}button:focus-visible,select:focus-visible{outline:2px solid #ff628a}
+select{background:#292a39;color:white;border:1px solid #ffffff1c;max-width:100%}
+.box{background:linear-gradient(130deg,#222330,#1c1d2a);border:1px solid #ffffff12;border-radius:19px;overflow:hidden;padding:22px 24px}
+.kpis{justify-content:space-between;padding:0 0 17px;border-bottom:1px solid #ffffff14;gap:20px}
+.kpis div{flex:1}.kpis strong{font-size:clamp(23px,2.9vw,34px);font-weight:550;letter-spacing:-.04em;display:block}.pos{color:#69e8bd}.neg{color:#ff779a}
+.chart{position:relative;height:240px;cursor:crosshair;margin:10px 0}
+svg{width:100%;height:100%;display:block;touch-action:pan-y}
+#tip{position:absolute;pointer-events:none;padding:7px 10px;top:2px;color:white;font-size:12px;background:#11131e;border:1px solid #ffffff30;border-radius:8px;transform:translateX(-50%);white-space:nowrap}
+.legend{color:#c7c7d9;font-size:12px;flex-wrap:wrap;gap:18px}
+.legend i{display:inline-block;width:16px;height:3px;margin:0 7px 3px 0;background:#ff658b;border-radius:4px}.legend span+span i{background:#a6a3ff}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:14px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}tr{border-bottom:1px solid #ffffff12}td,th{text-align:right;padding:8px 3px;white-space:nowrap}
+th{color:#b3b2c8;font-size:12px;font-weight:500}td:first-child,th:first-child{text-align:left}details{margin:16px 0}summary{font-size:15px;color:white;cursor:pointer}details p,.grid p{font-size:13px;margin-top:10px}.overflow{overflow-x:auto}footer{padding:7px 4px}a{color:#ff9bb6;text-decoration:none}.rose{color:#ff8eab}
+@media(max-width:760px){main{padding:16px 12px 36px}.box{padding:15px}.grid{grid-template-columns:1fr}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis strong{font-size:25px}.chart{height:195px}button{font-size:12px;padding:9px 7px}.switch{width:100%}.switch button{flex:1}select{width:100%}.brand span{display:none}.row{flex-wrap:wrap}.legend{gap:8px}.status{font-size:11px}td,th{padding:7px 2px;font-size:12px}header{margin-bottom:18px}.brand{gap:8px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><b>¥</b>TradingYote <span>/ &nbsp; Historical research</span></div><div class="status">SIMULATION &nbsp;·&nbsp; 15 DEC 2026</div></header>
+<h1>Which strategies survived fees?</h1>
+<p>The funding hedge gained 1.72% in the later test. Keeping the hedge on without a funding filter did better at 2.26%. The selected spot strategy lost 5.35%.</p>
+<div class="chooser"><div class="switch" role="group" aria-label="Strategy">
+<button data-k="funding" aria-pressed="true">Funding hedge</button><button data-k="passive" aria-pressed="false">Simple hedge</button><button data-k="spot" aria-pressed="false">Spot trend</button></div>
+<select aria-label="Evaluation period" id="period"><option value="confirm">Confirmation · 2025–26</option><option value="develop">Development · through 2024</option></select></div>
+<div class="box">
+<div class="kpis" aria-live="polite"><div><small>Net return</small><strong id="net"></strong></div><div><small>Ending USDT</small><strong id="end"></strong></div><div><small>Higher costs</small><strong id="high"></strong></div><div><small>Positive quarters</small><strong id="wins"></strong></div></div>
+<div class="chart"><svg id="plot" role="img" aria-label="Daily equity in USDT at base and higher costs"></svg><div hidden id="tip"></div></div>
+<div class="row"><div class="legend"><span><i></i>Base costs</span><span><i></i>Higher costs</span></div><small>Starting balance &nbsp; 641.25 USDT</small></div>
+</div>
+<div class="grid">
+<section class="box"><h2>Annual returns after costs</h2><table><thead><tr><th>Year</th><th>Net</th><th>Higher costs</th><th>Drawdown¹</th></tr></thead><tbody id="years"></tbody></table>
+<small>¹ Largest loss from a prior daily peak within the year. The last period ends 14 December 2026.</small>
+<p id="explain"></p></section>
+<section class="box"><h2>What drove the result?</h2>
+<table id="breakdown"></table><small id="why"></small>
+</section></div>
+<details class="box"><summary>Real-data model accuracy</summary>
+<p>The three networks learned from historical BTC and ETH candles. The table uses frozen pre-2025 weights on the later interval. Accuracy measures the direction of the price move. A small gain in accuracy may disappear after fees.</p>
+<div class="overflow"><table><thead><tr><th>Pair</th><th>Horizon</th><th>Labels</th><th>Majority</th><th>Recurrent</th><th>LSTM + GRU</th><th>Ensemble</th></tr></thead><tbody id="nets"></tbody></table></div>
+<p>Majority is the larger observed class share in each period. Overlapping forecasts are correlated. The separately supplied final weights include the test period and have no subsequent evaluation.</p></details>
+<details class="box" open><summary>How to read these results</summary>
+<p>1,371 spot rules were screened on 2020–24. The selected rule traded on a flow imbalance during an uptrend. All five development years were positive. It lost money in the later period. No neural strategy was selected for deployment.</p>
+<p>After that failure, a separate study used 90 combinations of historical funding rates, spot and perpetual prices. Funding data for 2025–26 was reserved for the final test. Those calendar dates had already been used for spot research. The later funding test contains just six completed hedges and one flat quarter. Its return was 1.31% in 2025 and 0.40% in 2026 through 14 December.</p>
+<p>Base costs per fill are 0.10% for spot and 0.05% for futures, plus 0.02% slippage per leg. Higher costs use 0.15%, 0.10% and 0.05%, respectively. Each period starts with 641.25 USDT, the earlier illustrative conversion of £500. The two funding strategies use one half of capital for each asset, hold equal quantities of spot and short perpetual exposure, and keep separate cash collateral.</p>
+<p>All results are simulations. They omit taxes, currency conversion, idle cash yield, exchange failure and exact liquidation mechanics. Trading costs, margin rules, missed fills and funding can change the outcome. No live orders were sent. UK retail crypto derivatives restrictions apply.</p></details>
+<footer>Sources &nbsp; <a href="https://github.com/binance/binance-public-data">Binance archives</a> · <a href="https://www.binance.com/en/fee/trading">Spot fees</a> · <a href="https://www.binance.com/en/support/faq/detail/360033544231">Futures fees</a> · <a href="https://www.binance.com/en/support/faq/detail/360033525031">Funding</a> · <a href="https://www.fca.org.uk/news/press-releases/fca-bans-sale-crypto-derivatives-retail-consumers">FCA</a></footer>
+</main><script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),money=x=>x.toFixed(2),percent=v=>(v>0?'+':'')+(v*100).toFixed(2)+'%',color=v=>v>=0?'pos':'neg';
+let key='funding',v;
+const base=641.25,day=(i)=>new Date(+new Date(v.first+'T00:00:00Z')+86400000*i).toISOString().slice(0,10);
+function draw(){
+ const svg=$('plot'),W=svg.clientWidth,H=svg.clientHeight,L=53,R=W-6,B=H-23,T=12;
+ const low=Math.min(...v.equity.flat(),base),hi=Math.max(...v.equity.flat(),base),span=(hi-low)||1;
+ const n=v.equity[0].length,X=i=>L+i*(R-L)/(n-1),Y=x=>B-(B-T)*(.05+.9*(x-low)/span);
+ let html='';
+ for(let i=0;i<=4;i++){const p=low+i*span/4,y=Y(p);html+='<path stroke="#ffffff16" d="M'+L+' '+y+'H'+R+'"/><text x="0" y="'+(y+4)+'" fill="#b7b7cf" font-size="11">'+p.toFixed(1)+'</text>'}
+ for(let j=0;j<3;j++){let i=Math.floor(j*(n-1)/2);html+='<text x="'+X(i)+'" y="'+(H-2)+'" text-anchor="'+['start','middle','end'][j]+'" font-size="11" fill="#b7b7cf">'+day(i)+'</text>'}
+ for(const j of [1,0])html+='<polyline fill="none" stroke="'+(j?'#a6a3ff':'#ff658b')+'" stroke-width="1.8" points="'+v.equity[j].map((p,i)=>X(i).toFixed(1)+','+Y(p).toFixed(2)).join(' ')+'"/>';
+ svg.innerHTML=html+'<path id="pointer" stroke="#ffffff70"/>';
+ svg.onpointermove=e=>{let i=Math.max(0,Math.min(n-1,Math.round((e.clientX-svg.getBoundingClientRect().x-L)/(R-L)*(n-1))));$('pointer').setAttribute('d','M'+X(i)+' '+T+'V'+B);const tip=$('tip');tip.hidden=false;tip.style.left=Math.max(114,Math.min(W-114,X(i)))+'px';tip.textContent=day(i)+' · '+v.equity.map(arr=>money(arr[i])).join(' / ')};
+ svg.onpointerleave=()=>{$('tip').hidden=true;$('pointer').setAttribute('d','')};$('tip').hidden=true;
+}
+function refresh(){
+ v=data[key+$("period").value];const [a,b]=v.equity;
+ for(const [id,n] of [['net',a.at(-1)/base-1],['high',b.at(-1)/base-1]]){$(id).textContent=percent(n);$(id).className=color(n)}
+ $('end').textContent=money(a.at(-1));
+ let last=base,stress=base,quarter=base,peak=base,dd=0,w=0,q=0,html='';
+ for(let i=0;i<a.length;i++){
+ const d=day(i),next=day(i+1);
+ peak=Math.max(a[i],peak);dd=Math.min(dd,a[i]/peak-1);
+ if(i===a.length-1||Math.ceil(+d.slice(5,7)/3)!==Math.ceil(+next.slice(5,7)/3)){q++;if(a[i]>quarter)w++;quarter=a[i]}
+ if(i===a.length-1||d.slice(0,4)!==next.slice(0,4)){
+ let delta=a[i]/last-1;
+ html+='<tr><td>'+d.slice(0,4)+(d.startsWith('2026')?' YTD':'')+'</td><td class="'+color(delta)+'">'+percent(delta)+'</td><td>'+percent(b[i]/stress-1)+'</td><td>'+percent(dd)+'</td></tr>';
+ last=a[i];stress=b[i];peak=last;dd=0;
+ }}
+ $('wins').textContent=w+' / '+q;$('years').innerHTML=html;
+ const delta=a.at(-1)-base;
+ const rows=[['Completed trades',v.trades],...(key==='spot'?[]:[['Net funding',money(v.fund)]]),['Fees paid',money(v.fees)],['Slippage',money(v.slip)],['Net PnL · USDT',money(delta)]];
+ $('breakdown').innerHTML=rows.map(([l,x])=>'<tr><td>'+l+'</td><td>'+x+'</td></tr>').join('');
+ $('why').textContent='BTC contributed '+money(v.btc)+' USDT and ETH contributed '+money(v.eth)+' USDT after costs.';
+ $('explain').textContent=key==='spot'?'Spot only. The strategy held at most one asset at a time. It entered when buying pressure and price trend agreed.':key==='funding'?'The hedge collected funding when the trailing rate met a threshold. Price moves on the two legs largely offset.':'The same hedge used a fixed renewal schedule without a funding filter. It outperformed the filtered version in the later test.';
+ draw()
+}
+document.querySelectorAll('button[data-k]').forEach(btn=>btn.onclick=()=>{key=btn.dataset.k;document.querySelectorAll('button[data-k]').forEach(x=>x.setAttribute("aria-pressed",x===btn));refresh()});
+$('period').onchange=refresh;window.onresize=draw;
+$('nets').innerHTML=data.nets.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i>2?(100*v).toFixed(2)+'%':v)+'</td>').join('')+'</tr>').join('');
+refresh()
+</script></body></html>

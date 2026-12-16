@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Create or revoke a short-lived QR pairing for the local paper gateway."""
+
+from pathlib import Path
+import subprocess, sys, json, time, os, signal
+
+root = Path(__file__).resolve().parent
+os.chdir(root)
+node = root / "dashboard/phone.mjs"
+state = root / "work/phone.json"
+mode = sys.argv[1] if len(sys.argv) > 1 else "pair"
+if mode not in ["pair", "start", "stop", "status"]:
+    sys.exit("Use pair, start, status or stop")
+info = json.loads(state.read_text()) if state.exists() else {}
+pid = info.get("pid")
+if (
+    pid
+    and str(node)
+    not in subprocess.run(
+        ["ps", "-p", str(pid), "-o", "command="], text=True, capture_output=True
+    ).stdout
+):
+    pid = None
+if mode == "stop":
+    if pid:
+        os.kill(pid, signal.SIGTERM)
+    sys.exit(0)
+if mode == "status":
+    print("https://" + info["host"] if pid else "Tunnel off")
+    sys.exit(0)
+t = json.loads(subprocess.check_output(["./yote", "status"]))
+if t.get("mode") not in ("paper", "synthetic"):
+    sys.exit("Only paper and synthetic are supported.")
+if pid:
+    os.kill(pid, signal.SIGUSR2)
+else:
+    with open("work/phone.log", "ab") as log:
+        proc = subprocess.Popen(
+            ["node", str(node)],
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=log,
+            start_new_session=True,
+        )
+for _ in range(300):
+    time.sleep(0.1)
+    if not pid and proc.poll() is not None:
+        sys.exit("Check work/phone.log")
+    if state.exists() and Path("work/phone.png").exists():
+        data = json.loads(state.read_text())
+        if data.get("deadline") != info.get("deadline"):
+            print("https://" + data["host"])
+            print(
+                "Scan work/phone.png within 30 minutes. Re-pairing revokes the previous session."
+            )
+            if mode == "pair":
+                subprocess.run(["open", "work/phone.png"])
+            sys.exit()
+if not pid:
+    proc.terminate()
+sys.exit("Timed out. Check work/phone.log")

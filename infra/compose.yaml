@@ -1,0 +1,21 @@
+services:
+  dashboard:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: dashboard
+    ports:
+      - "127.0.0.1:${YOTE_PORT:-3210}:8080"
+    read_only: true
+    cap_drop: [ALL]
+  engine:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: engine
+    command: ["--mode", "${YOTE_MODE:-synthetic}"]
+    depends_on: [dashboard]
+    network_mode: service:dashboard
+    read_only: true
+    cap_drop: [ALL]
+    stop_grace_period: 15s

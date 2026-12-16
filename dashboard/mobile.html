@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#222432" />
+    <title>¥ TradingYote · Private monitor</title>
+    <style nonce="__NONCE__">
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 18px 12px;
+        color: #f7f6ff;
+        background:
+          radial-gradient(ellipse at -20% 30%, #ed998a, transparent 53%),
+          linear-gradient(150deg, #545776, #333955 65%, #91899a);
+        font:
+          15px/1.45 -apple-system,
+          system-ui,
+          sans-serif;
+        min-height: 100svh;
+        color-scheme: dark;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 450px;
+        margin: auto;
+        background: linear-gradient(140deg, #272a39f5, #1e202dfa);
+        border-radius: 17px;
+        box-shadow:
+          0 24px 60px #17132c75,
+          inset 0 1px 0 #ffffff28;
+        overflow: hidden;
+      }
+      header,
+      .row,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        font-weight: 600;
+        font-size: 13px;
+        padding: 16px 18px;
+      }
+      .yen {
+        display: inline-grid;
+        place-items: center;
+        border-radius: 7px;
+        color: #fff;
+        background: linear-gradient(130deg, #ff8295, #f41f63);
+        height: 23px;
+        width: 23px;
+        margin-right: 5px;
+      }
+      #mode {
+        color: #9fe5cd;
+        font-weight: 500;
+      }
+      section {
+        text-align: center;
+      }
+      strong {
+        font-size: clamp(32px, 10vw, 48px);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        display: block;
+      }
+      small,
+      label {
+        display: block;
+        color: #bdbdd1;
+        font-size: 12px;
+      }
+      svg {
+        width: 100%;
+        height: 53px;
+        display: block;
+        margin: 13px 0;
+      }
+      article {
+        padding: 0 19px;
+      }
+      .row {
+        padding: 13px 0;
+        border-top: 1px solid #ffffff17;
+      }
+      .row div:last-child {
+        text-align: right;
+      }
+      b {
+        font-size: 16px;
+      }
+      button,
+      select {
+        flex: 1;
+        cursor: pointer;
+        border: 0;
+        border-radius: 9px;
+        padding: 12px 6px;
+        background: #393c50;
+        color: white;
+        font: 600 14px system-ui;
+        min-height: 45px;
+      }
+      select {
+        width: 100%;
+        margin-top: 6px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      label {
+        flex: 1;
+      }
+      .tools {
+        margin: 12px 0;
+      }
+      #kill {
+        color: #ff92ac;
+        background: #ff46651a;
+      }
+      #ping {
+        width: 100%;
+        background: #f83364;
+        border-radius: 0;
+        font-size: 17px;
+        padding: 18px;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.5;
+      }
+      #status {
+        text-align: center;
+        padding: 4px 0 14px;
+      }
+      #status:empty {
+        padding: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span><b class="yen">¥</b> TradingYote</span>
+        <span id="mode">Connecting…</span>
+      </header>
+      <section>
+        <strong id="net">—</strong><small>Session profit · USDT</small>
+        <svg
+          viewBox="0 0 340 55"
+          preserveAspectRatio="none"
+          aria-label="Recent profit"
+        >
+          <defs>
+            <linearGradient id="rose" x2="0" y2="1">
+              <stop stop-color="#ff6288" stop-opacity=".45" />
+              <stop offset="1" stop-color="#ff6288" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path id="area" fill="url(#rose)" />
+          <path id="line" stroke="#ff668b" stroke-width="2" fill="none" />
+        </svg>
+      </section>
+      <article>
+        <div class="row">
+          <div><b>BTC / USDT</b><small id="qty0">—</small></div>
+          <div><b id="px0">—</b><small id="info0">—</small></div>
+        </div>
+        <div class="row">
+          <div><b>ETH / USDT</b><small id="qty1">—</small></div>
+          <div><b id="px1">—</b><small id="info1">—</small></div>
+        </div>
+        <div class="row">
+          <small id="fills">No fills</small><small id="dd">—</small>
+        </div>
+        <small id="agent"></small>
+        <div class="tools">
+          <label
+            >Stop loss<select id="sl" disabled>
+              <option value="10">0.10%</option>
+              <option value="20">0.20%</option>
+              <option value="30" selected>0.30%</option>
+            </select></label
+          >
+          <label
+            >Take profit<select id="tp" disabled>
+              <option value="30">0.30%</option>
+              <option value="60" selected>0.60%</option>
+              <option value="90">0.90%</option>
+            </select></label
+          >
+        </div>
+        <div class="tools">
+          <button id="pause" disabled>Pause strategy</button
+          ><button id="kill" disabled>Stop &amp; flatten</button>
+        </div>
+        <small role="status" id="status"></small>
+      </article>
+      <button id="ping" disabled>Ping All Instances</button>
+    </main>
+    <script nonce="__NONCE__">
+      const $ = (id) => document.getElementById(id);
+      let frame,
+        ws,
+        last = 0,
+        waiting,
+        historyValues = [],
+        timer;
+      function lock(locked) {
+        for (const k of ["pause", "kill", "sl", "tp"])
+          $(k).disabled = locked || !!frame?.killed;
+        $("ping").disabled = locked;
+      }
+      function notify(s) {
+        $("status").textContent = s;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          $("status").textContent = "";
+        }, 6500);
+      }
+      function update(t) {
+        if (t.type === "error") {
+          notify(t.message);
+          return;
+        }
+        if (t.type !== "telemetry") return;
+        if (t.started !== frame?.started) historyValues = t.history || [];
+        if (Math.abs(Date.now() - t.ts) > 15000) {
+          lock(true);
+          $("mode").textContent = "Data stale";
+          return;
+        }
+        last = Date.now();
+        frame = t;
+        lock(false);
+        if (waiting && waiting.value < t.pong) {
+          notify(
+            "Engine replied · " +
+              Math.round(performance.now() - waiting.start) +
+              " ms",
+          );
+          waiting = null;
+        }
+        $("mode").textContent =
+          (t.mode === "paper" ? "Paper" : "Synthetic") +
+          " · " +
+          (t.killed
+            ? "Halted"
+            : !t.connected
+              ? "Syncing"
+              : t.enabled
+                ? "Running"
+                : "Paused");
+        $("net").textContent =
+          (t.pnl < 0 ? "−" : "") + "$" + Math.abs(t.pnl).toFixed(4);
+        historyValues = [...historyValues.slice(-119), t.pnl];
+        let lo = Math.min(...historyValues),
+          hi = Math.max(...historyValues);
+        const d = historyValues
+          .map(
+            (v, i) =>
+              (i ? "L" : "M") +
+              (340 * i) / Math.max(1, historyValues.length - 1) +
+              "," +
+              (hi === lo ? 27 : 51 - (47 * (v - lo)) / (hi - lo)),
+          )
+          .join(" ");
+        $("line").setAttribute("d", d);
+        $("area").setAttribute("d", d + "L340 55H0Z");
+        t.items.forEach((r, i) => {
+          $("qty" + i).textContent =
+            (r.pending ? "Pending · " : "") +
+            Number(r.inventory.toFixed(7)) +
+            " held";
+          $("px" + i).textContent = r.mid
+            ? "$" +
+              r.mid.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : "—";
+          $("info" + i).textContent =
+            (!t.connected || r.ageMs < 0 || r.ageMs > 3000
+              ? "Stale"
+              : r.ageMs + " ms") +
+            " · " +
+            r.out +
+            " orders";
+        });
+        $("fills").textContent =
+          t.fills +
+          " fills · " +
+          new Date(t.ts).toISOString().slice(11, 19) +
+          " UTC";
+        $("dd").textContent = "Drawdown $" + t.drawdown.toFixed(3);
+        $("agent").textContent = t.agentEnabled
+          ? "Qwen · " +
+            ["BTC", "ETH"]
+              .map(
+                (v, i) =>
+                  v + (t.entryMask & (1 << i) ? " eligible" : " on hold"),
+              )
+              .join(" · ")
+          : "";
+        $("sl").value = t.stopBps;
+        $("tp").value = t.takeBps;
+        $("pause").textContent = t.enabled
+          ? "Pause strategy"
+          : "Resume strategy";
+        if (t.killed)
+          $("status").textContent = t.items.some(
+            (i) => i.inventory || i.pending,
+          )
+            ? "Exposure unresolved · check on your Mac"
+            : "Both assets flat · restart on your Mac";
+      }
+      function dial() {
+        ws = new WebSocket("wss://" + location.host + "/ws");
+        ws.onmessage = (e) => {
+          const t = JSON.parse(e.data);
+          if (t.type === "telemetry") ws.send("ack");
+          update(t);
+        };
+        ws.onclose = () => {
+          lock(true);
+          last = 0;
+          $("mode").textContent = "Disconnected";
+          notify("Reconnecting. If access expired, pair again.");
+          setTimeout(dial, 4000);
+        };
+      }
+      function send(action, confirm) {
+        if (!last || Date.now() - last > 16000 || ws.readyState !== 1)
+          return notify("Waiting for fresh data");
+        ws.send(JSON.stringify({ action, confirm }));
+      }
+      $("pause").onclick = () => send(frame.enabled ? "pause" : "resume");
+      $("kill").onclick = () => {
+        if (
+          confirm(
+            "Stop simulated trading and attempt to flatten both assets? A restart will be required.",
+          )
+        )
+          send("kill", "FLATTEN");
+      };
+      for (const k of ["sl", "tp"]) $(k).onchange = () => send(k + $(k).value);
+      $("ping").onclick = () => {
+        waiting = { value: frame.pong, start: performance.now() };
+        notify("Pinging…");
+        send("ping");
+      };
+      setInterval(() => {
+        if (last && Date.now() - last > 16000) {
+          lock(true);
+          $("mode").textContent = "Data stale";
+          ws.close();
+        }
+        if (waiting && performance.now() - waiting.start > 30000) {
+          notify("Ping timed out");
+          waiting = null;
+        }
+      }, 1000);
+      dial();
+    </script>
+  </body>
+</html>

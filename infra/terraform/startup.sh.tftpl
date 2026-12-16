@@ -1,0 +1,84 @@
+#!/bin/bash
+set -euo pipefail
+if ! grep -qw 'isolcpus=2' /proc/cmdline; then
+  echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT isolcpus=2 nohz_full=2 rcu_nocbs=2"' >/etc/default/grub.d/99-yote.cfg
+  update-grub
+  reboot
+  exit 0
+fi
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -y docker.io curl jq
+if ! command -v gcloud >/dev/null; then apt-get install -y google-cloud-cli; fi
+if ! test -d /etc/google-cloud-ops-agent; then
+  curl -fsSL https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh -o /run/ops.sh
+  bash /run/ops.sh --also-install
+fi
+cat >/etc/google-cloud-ops-agent/config.yaml <<'YAML'
+metrics:
+  receivers:
+    yote:
+      type: prometheus
+      config:
+        scrape_configs:
+          - job_name: tradingyote
+            scrape_interval: 15s
+            static_configs:
+              - targets: ['127.0.0.1:8787']
+  service:
+    pipelines:
+      trading:
+        receivers: [yote]
+logging:
+  receivers:
+    tradingyote:
+      type: files
+      include_paths: [/var/log/yote.json]
+  processors:
+    json:
+      type: parse_json
+  service:
+    pipelines:
+      trading:
+        receivers: [tradingyote]
+        processors: [json]
+YAML
+systemctl restart google-cloud-ops-agent
+gcloud auth configure-docker ${region}-docker.pkg.dev --quiet
+docker pull '${engine}'
+docker pull '${dashboard}'
+install -d -o 65532 -g 65532 /var/lib/yote
+gcloud storage cp gs://${models}/alpha.onnx /var/lib/yote/alpha.onnx
+chmod 644 /var/lib/yote/alpha.onnx
+umask 077
+printf 'RELAY_KEY=%s\n' "$(gcloud secrets versions access latest --secret=tradingyote-relay --project=${project})" >/run/relay.env
+docker rm -f yote-engine yote-relay 2>/dev/null || true
+docker run -d --name yote-engine --network host --cpuset-cpus 2 --cap-drop ALL -v /var/lib/yote:/data \
+ '${engine}' --mode paper --model /data/alpha.onnx --record /data/$(date +%s).csv
+docker run -d --name yote-relay --network host --cpuset-cpus 0,1 --cap-drop ALL --env-file /run/relay.env \
+ -e PORT=8787 -e RELAY_ONLY=1 -e LOG_TRADES=1 --restart on-failure '${dashboard}'
+cat >/etc/systemd/system/yote-log.service <<'UNIT'
+[Unit]
+After=docker.service
+[Service]
+ExecStart=/usr/bin/docker logs --follow --since 1m yote-relay
+StandardOutput=append:/var/log/yote.json
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now yote-log
+cat >/etc/cron.hourly/yote <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+for f in /var/lib/yote/*.csv; do
+  test -f "$f" || continue
+  gzip -c "$f" | gcloud storage cp - "gs://${ticks}/$(basename "$f")-$(date +%s).gz"
+done
+gcloud storage cp gs://${models}/alpha.onnx /var/lib/yote/incoming
+chmod 644 /var/lib/yote/incoming
+mv /var/lib/yote/incoming /var/lib/yote/alpha.onnx
+SCRIPT
+chmod +x /etc/cron.hourly/yote

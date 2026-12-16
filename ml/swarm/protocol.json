@@ -1,0 +1,19 @@
+{
+  "research_only":true,
+  "goal":"Beat fully invested 50/50 BTCUSDT and ETHUSDT buy-and-hold, after both sides' fees, with limited drawdown.",
+  "start":"2020-01-01",
+  "selection_end_exclusive":"2025-01-01",
+  "end_exclusive":"2026-12-15",
+  "starting_usdt":641.25,
+  "target_allocation":"Up to all available capital, divided between BTC and ETH spot or cash. No borrowing or shorting. Ignore absolute paper bot order caps only inside this research simulation.",
+  "assumed_costs_per_fill_bps":[[10,2],[15,5]],
+  "delays_minutes":[1,5],
+  "select":"Freeze the development leader of each track using the shared score before later evaluation. Higher rank rewarded for beating benchmark, annual wins, rolling wins and moderate DD. Test a combined strategy as well. Any alternative picked after reviewing later performance is exploratory.",
+  "windows":"Monthly start dates. Restart the account at each start with the same balance. Run for exactly 365 days. Include the cost of entering and closing out the account.",
+  "checks":"Beat the benchmark after costs on 2020-24, 2025 onward and the full period. Remain profitable on later dates. Meet limits under base and stressed execution. Compare annual returns on the continuous account to the continuous investment.",
+  "annual_wins":5,
+  "min_rolling_share":0.60,
+  "max_minute_close_dd":0.25,
+  "min_trades":8,
+  "limitations":"Prior research used these dates. All results are exploratory. Independent market performance has yet to be observed."
+}

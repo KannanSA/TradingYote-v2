@@ -1,0 +1,11 @@
+{
+  "strategy_id": "144ce6e741d5",
+  "selection": "Retrospective search. Freeze before additional dates and tests. Local simulation only.",
+  "contract": {"cooldown":36,"hours":120,"level":0.8,"stop":0.045,"take":0.17,"threshold":-0.05},
+  "signals": "Median of nine forests. Average standardized 72h and 168h forecasts in each. Entry strictly above level. Signal exit strictly below threshold.",
+  "backward_test": "2018-07-01",
+  "backward_criterion": "First quarter with at least 1000 prior complete feature and label rows.",
+  "future_start": "2026-12-15",
+  "data": "USDT spot candles only",
+  "purpose": "Offline evaluation only"
+}

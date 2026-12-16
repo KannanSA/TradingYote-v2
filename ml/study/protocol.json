@@ -1,0 +1,24 @@
+{
+  "start": "2017-08-17",
+  "dev": "2020-01-01",
+  "hold": "2025-01-01",
+  "end": "2026-12-15",
+  "cash": 641.25,
+  "fee_bps": 10,
+  "slip_bps": 2,
+  "stress_fee_bps": 15,
+  "stress_slip_bps": 5,
+  "position_fraction": 0.5,
+  "quantity_max": [
+    0.005,
+    0.15
+  ],
+  "min_trades": 40,
+  "min_dev_years": 4,
+  "min_dev_quarters": 12,
+  "min_test_trades": 12,
+  "min_test_quarters": 5,
+  "max_dd": 0.25,
+  "seed": 1029,
+  "objective": "Select a single strategy on 2020-24 only. Require two profitable asset contributions, positive net stressed PnL and drawdown <=25% in each stage. Require positive 2025 and 2026 YTD individually, and a positive 95% lower moving-block bootstrap bound in confirmation. No retuning on the final interval."
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot research · TradingYote</title>
+<style>/*BASE*/
+body{font-variant-numeric:tabular-nums}
+header .status{color:#ffbfcf}.tag{color:#ff9eb5;font-weight:550} .kpis strong{font-size:clamp(24px,2.4vw,34px)}
+p.lead{max-width:850px}.row,.legend{flex-wrap:wrap}.legend span:nth-child(3) i{background:#f5bf73}
+.legend label{cursor:pointer}.legend input{accent-color:#fc4674;vertical-align:middle}
+#tip{white-space:nowrap;transform:none;z-index:2}#plot{overflow:visible}
+#caption{display:block;margin:16px 0 0}.box h2+p{margin-top:10px} details.box{padding:16px 22px}.box p{line-height:1.6}
+.scroll{overflow:auto;max-height:360px}
+.scroll th{position:sticky;top:0;background:#222331;z-index:1}
+#filter{padding:5px 8px} #notes p{max-width:92ch}
+#bench{color:#f4cc89}
+@media(max-width:620px){.chooser,.switch{width:100%}.switch button{flex:1;font-size:12px;padding:9px 3px}.chooser select{width:100%}.kpis strong{font-size:25px}.grid{grid-template-columns:minmax(0,1fr)}details.box{padding:14px}td,th{font-size:11px}.legend{gap:10px}}
+</style></head>
+<body><main>
+<header><div class="brand"><b>¥</b>TradingYote <span>/ &nbsp; Spot research</span></div><div class="status">SIMULATION &nbsp;·&nbsp; 15 DEC 2026</div></header>
+<h1>BTC &amp; ETH spot performance</h1>
+<p class="lead"><span class="tag">High risk of overfitting.</span> The chart shows a rule picked after testing 12,135 settings. With a fresh 2025 balance, the earlier choice lost <b class="neg" id="prevPick"></b> and the later pick gained <b class="pos" id="retroPick"></b>. <a href="#audit">Compare all five years ↓</a></p>
+<div class="chooser"><div class="switch" aria-label="Account period" role="group"><button data-p="full" aria-pressed="true">2020–26</button><button data-p="extended" aria-pressed="false">2018–26</button><button data-p="late" aria-pressed="false">2025–26 reset</button></div>
+<select id="period" aria-label="Select period"><option value="full">2020–26 · continuous</option><option value="extended">Jul 2018–26 · continuous</option><option value="earlier">Jul 2018–19 · earlier test</option><option value="early">2020–24 · development</option><option value="late">2025–26 · fresh balance</option></select></div>
+<section class="box">
+<div class="kpis" aria-live="polite"><div><small>Annualised</small><strong id="annual"></strong></div><div><small>Total return</small><strong id="net"></strong></div><div><small>Max drawdown</small><strong class="neg" id="drawdown"></strong></div><div><small>Ending USDT</small><strong id="end"></strong></div></div>
+<div class="chart"><svg id="plot" role="img" aria-label="Daily account value in USDT"></svg><div id="tip" hidden></div></div>
+<div class="row"><div class="legend"><span><i></i>Base costs</span><span><i></i>Higher costs + delay</span><span><i></i><label><input id="passive" type="checkbox"> Buy &amp; hold</label></span></div><small>Starting balance &nbsp; 641.25 USDT</small></div>
+<small id="caption"></small>
+<small>This curve uses the selected settings throughout. Flat stretches include time in cash. Base and stress lines share the same market dates.</small>
+</section>
+<section class="box" id="audit">
+<h2>What if we had chosen each January?</h2>
+<p>Every January we ranked 1,215 settings for the nine forests using only prior years. We compared that choice with the rule on the chart. Each row starts with 641.25 USDT and includes trading costs.</p>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Prior pick</th><th>Chart rule</th><th>Prior pick<br>higher costs</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+<p id="evidence"></p><small>The grid was designed after seeing these dates. The comparison measures selection sensitivity. It cannot establish future performance. No original finalist passed all checks.</small></section>
+<div class="grid">
+<section class="box"><h2>Annual returns after costs</h2>
+<table><thead><tr><th>Year</th><th>Base</th><th>Higher costs</th><th>Buy &amp; hold</th></tr></thead><tbody id="years"></tbody></table>
+<small>Partial years carry an asterisk. Buy and hold invests all cash equally at inception with no position caps. It has much higher market exposure.</small>
+</section>
+<section class="box"><h2>Profit and risk</h2>
+<table><tbody id="account"></tbody></table><small>Fees and slippage are included in net profit. Drawdown uses minute closing prices. Intraminute losses can be larger.</small></section>
+</div>
+<section class="box"><h2>How much confidence does this deserve?</h2>
+<p>The continuous account gained 21.74% from January 2025 to 14 December 2026. Starting over with 641.25 USDT gave 36.55% on identical dates. Fixed position caps made each trade larger relative to the smaller account.</p>
+<p>The strategy lost 0.33% on the earlier 2018–19 test. After accounting for 379 qualifying strategies, the later result was compatible with chance in a block resampling test (approximate p = 0.37). New paper observations are needed to evaluate the frozen settings.</p></section>
+<details class="box"><summary>Execution and sensitivity tests · 2025–26 reset</summary>
+<p>USDC rows replay the same USDT signals using separate BTC/USDC and ETH/USDC candles on the same dates. Each parameter change below uses higher costs and a five-minute delay. The base rules stay fixed for the other tests.</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Return</th><th>Drawdown</th><th>Trades</th></tr></thead><tbody id="tests"></tbody></table></div></details>
+<details class="box"><summary>Preselected finalists · 14 families</summary>
+<p>The first row was selected using 2020–24 only. The later columns show cumulative results on a fresh balance. The nine-model strategy came from subsequent exploration.</p>
+<div class="scroll"><table><thead><tr><th>Family</th><th>2020–24 annual</th><th>2025–26 total</th><th>Stressed</th></tr></thead><tbody id="finalists"></tbody></table></div></details>
+<details class="box" id="ledger"><summary>Trade log for selected period</summary><div class="row" style="margin-top:15px"><small id="count"></small><select aria-label="Asset" id="filter"><option>Both</option><option>BTC</option><option>ETH</option></select></div>
+<div class="scroll"><table><thead><tr><th>Asset</th><th>Entry</th><th>Exit</th><th>Reason</th><th>Fees</th><th>Net</th></tr></thead><tbody id="trades"></tbody></table></div></details>
+<details class="box" id="notes"><summary>Training, trading rules and costs</summary>
+<p>Each quarter the models train on earlier BTC and ETH spot candles. Predictions combine 72-hour and 168-hour forecasts from nine forests. Each forest has 72 trees. Every four hours, the simulation enters the strongest eligible asset if its median score exceeds 0.8. A score below −0.05, a 4.5% stop, a 17% target or a five-day time limit triggers an exit. The cooldown is 36 hours.</p>
+<p>The account holds one asset at a time. Exposure is capped at the lesser of half the account and 300 USDT, subject to lot rounding, a fill collar, and limits of 0.005 BTC or 0.15 ETH. Base costs assume a 0.10% fee and 0.02% slippage per fill with a one-minute delay. The stress case uses 0.15%, 0.05% and five minutes. Fills use observed opens, with no guaranteed stop prices.</p>
+<p>These simulations omit tax, conversion, partial fills, interest and exchange disruptions beyond historical gaps. The earlier test starts at the first quarter with 1,000 usable training examples. It overlaps the later models’ training history. The current paper trader is unchanged.</p></details>
+<footer>Data &nbsp; <a href="https://github.com/binance/binance-public-data">Binance spot archives</a> &nbsp; · &nbsp; <a href="https://www.binance.com/en/fee/trading">Fee schedule</a></footer>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=n=>(n>0?'+':'')+(100*n).toFixed(2)+'%',color=n=>n<0?'neg':'pos',td=n=>'<td class="'+color(n)+'">'+pct(n)+'</td>';
+let data=D.frames.full;
+const stamp=i=>new Date(+new Date(data.first)+i*864e5).toISOString().slice(0,10);
+function draw(){
+ let a=[...data.eq];if($('passive').checked)a.push(data.benchmark);
+ const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,N=a[0].length,lo=Math.min(...a.flat(),D.base),hi=Math.max(...a.flat(),D.base),l=w<450?44:58;
+ const x=i=>l+(w-l-5)*i/(N-1),y=v=>10+(h-38)*(hi-v)/(hi-lo||1);
+ const colours=['#ff658b','#a6a3ff','#f5bf73'];
+ let out='<defs><linearGradient id="area" x2="0%" y2="100%"><stop stop-color="#ff658b" stop-opacity=".18"/><stop offset="100%" stop-color="#ff658b" stop-opacity="0"/></linearGradient></defs>';
+ for(let j=0;j<=4;j++){let p=lo+(hi-lo)*j/4;out+='<path d="M'+l+' '+y(p)+'H'+w+'" stroke="#ffffff19"/><text x="0" y="'+(y(p)+4)+'" fill="#b7b7cf" font-size="11">'+Math.round(p).toLocaleString('en-US')+'</text>'}
+ for(const i of [0,Math.floor(N/2),N-1])out+='<text x="'+x(i)+'" y="'+(h-3)+'" text-anchor="'+(i===0?'start':i===N-1?'end':'middle')+'" fill="#b7b7cf" font-size="11">'+stamp(i).slice(0,w<530?7:10)+'</text>';
+ for(let j=a.length-1;j>=0;j--){
+ let pt=a[j].map((p,i)=>x(i).toFixed(1)+','+y(p).toFixed(1)).join(' ');
+ if(j===0)out+='<polygon points="'+l+','+(h-22)+' '+pt+' '+x(N-1)+','+(h-22)+'" fill="url(#area)"/>';
+ out+='<polyline points="'+pt+'" stroke="'+colours[j]+'" stroke-width="'+(j===0?1.9:1.4)+'" fill="none"/>'
+ }
+ svg.innerHTML=out+'<path stroke="#ffffff77" id="cursor"/>';
+ const tip=$('tip');tip.hidden=true;
+ svg.onpointermove=e=>{let i=Math.round(Math.min(1,Math.max(0,(e.clientX-svg.getBoundingClientRect().left-l)/(w-5-l)))*(N-1));
+ $('cursor').setAttribute('d','M'+x(i)+' 5V'+(h-22));tip.hidden=false;tip.innerHTML='<b>'+stamp(i)+'</b>'+a.map((v,k)=>'<br><span style="color:'+colours[k]+'">'+['Base','Stress','Hold'][k]+' &nbsp; '+fmt(v[i])+'</span>').join('');tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(i)+10))+'px'};
+ svg.onpointerleave=()=>{tip.hidden=true;$('cursor').setAttribute('d','')};
+}
+function ledger(){
+ const rows=data.trades.filter(t=>$('filter').value==='Both'||$('filter').value===t[0]);$('count').textContent=rows.length+' closed trades · USDT';
+ $('trades').innerHTML=rows.map(t=>'<tr>'+t.map((v,i)=>'<td class="'+(i===5?color(v):'')+'">'+(i>=4?fmt(v):v)+'</td>').join('')+'</tr>').join('');
+}
+const checks=D.walk.filter(r=>r.case==='base'),row25=checks.find(r=>r.year==='2025');
+$('prevPick').textContent=pct(-Number(row25.prior)).slice(1);
+$('retroPick').textContent=pct(Number(row25.retrospective)).slice(1);
+$('auditRows').innerHTML=checks.map(r=>'<tr><td>'+r.year+(r.year==='2026'?'*':'')+'</td>'+td(+r.prior)+td(+r.retrospective)+td(+D.walk.find(t=>t.case==='stress'&&t.year===r.year).prior)+'</tr>').join('');
+const meanAnnual=k=>checks.reduce((s,r)=>s+Number(r[k]),0)/checks.length;
+$('evidence').textContent='Mean of the five separate returns including partial 2026 · Prior pick '+pct(meanAnnual('prior'))+' · Chart rule '+pct(meanAnnual('retrospective'))+'. These are arithmetic averages across fresh accounts.';
+function show(k){
+ data=D.frames[k];$('period').value=k;document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===k));
+ const r=data.stats;
+ for(const [id,key] of [['annual','cagr'],['net','net']]){$(id).textContent=pct(r[key]);$(id).className=color(r[key])}
+ $('drawdown').textContent=pct(-r.dd);$('end').textContent=fmt(r.equity);
+ $('caption').textContent=data.first+' to '+data.last+' UTC · Higher costs and delay '+pct(r.stress)+' · Buy and hold '+pct(data.benchmark.at(-1)/D.base-1);
+ const all=[...data.eq,data.benchmark],last=all.map(()=>D.base);
+ let html='';
+ for(let i=0;i<data.eq[0].length;i++){
+ const day=stamp(i),yr=day.slice(0,4);
+ if(day.slice(5)==='12-31'||day===data.last){
+ html+='<tr><td>'+yr+((yr===data.first.slice(0,4)&&!data.first.endsWith('01-01'))||day.slice(5)!=='12-31'?'*':'')+'</td>';
+ all.forEach((p,j)=>{const v=p[i]/last[j]-1;html+=td(v);last[j]=p[i]});html+='</tr>'
+ }}
+ $('years').innerHTML=html;
+ $('account').innerHTML=[['Net profit · USDT',fmt(r.pnl)],['Bitcoin',fmt(r.btc)],['Ether',fmt(r.eth)],['Fees',fmt(r.fees)],['Slippage',fmt(r.slippage)],['Round trips',r.trades],['Winning trades',pct(r.win_rate).replace('+','')],['Positive quarters',r.quarters+' / '+Math.ceil(all[0].length/92)],['Time invested',pct(r.exposure).replace('+','')]].map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+ ledger();draw()
+}
+const labels={original:'Base costs',costs_only:'Higher costs',five_minutes:'Five-minute delay',combined:'Higher costs + 5 min',fifteen_minutes:'Higher costs + 15 min',USDC:'USDC markets',USDC_combined:'USDC with stress'};
+$('tests').innerHTML=[...D.stress.execution,...D.stress.perturbations].map(r=>'<tr><td>'+(labels[r.test]||r.test.replaceAll('_',' '))+'</td>'+td(r.net)+'<td>'+pct(-r.dd)+'</td><td>'+r.trades+'</td></tr>').join('');
+$('finalists').innerHTML=D.finalists.map(r=>'<tr><td>'+r.name+'</td>'+td(r.early)+td(r.late)+td(r.stress)+'</tr>').join('');
+$('period').onchange=e=>show(e.target.value);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));$('passive').onchange=draw;$('filter').onchange=ledger;window.onresize=draw;show('full')
+</script></body></html>

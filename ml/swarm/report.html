@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradingYote · Spot vs buy and hold</title>
+<style>/*THEME*/
+body{font-variant-numeric:tabular-nums}
+h1{margin-bottom:10px}p{max-width:92ch}
+.tag{color:#ffbdca} .row{flex-wrap:wrap}.kpis strong{font-size:clamp(23px,2.6vw,32px)}
+.kpis small{display:block} .kpis .delta{color:#bfbded;font-size:13px;font-weight:500}
+#plot{overflow:visible} .chart{height:275px}#tip{white-space:nowrap;transform:none;line-height:1.6;z-index:3}
+.legend{gap:14px;flex-wrap:wrap}.box h2{margin-bottom:8px} #scale{cursor:pointer;accent-color:#ff658b}
+#blocks{display:grid;grid-template-columns:40px repeat(12,minmax(0,1fr));gap:4px;margin:20px 0;font-size:11px;color:#c3c1d4;align-items:center;text-align:center}
+#blocks span:nth-child(13n+1){text-align:left}
+#blocks button{padding:0;border-radius:4px;height:26px;min-width:0;color:transparent}
+#blocks .win{background:#4cc9a3}#blocks .loss{background:#ec6284}
+#blocks button:hover,#blocks button:focus{outline:2px solid white}
+#hint{min-height:52px;color:#cfccdf;font-size:13px}
+#rolling{color:#75e2bd;font-weight:600}
+.grid{grid-template-columns:1fr 1fr}
+.details{margin:14px 0}.scroll{overflow:auto}
+#context{margin-top:12px}#context small{color:#c8c6da}
+#water{padding:9px 0 0;font-size:13px}
+#water b{color:#ff9bb4}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}#blocks{gap:3px}.switch,select{width:100%}.switch button{flex:1}.kpis .delta{font-size:11px}.kpis strong{font-size:22px}
+td,th{font-size:11px}.row{gap:9px}.legend{gap:8px;font-size:11px}.box{padding:15px}.chart{height:212px}#blocks button{height:22px}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style></head><body><main>
+<header><div class="brand"><b>¥</b>TradingYote <span>/ &nbsp; Benchmark lab</span></div><div class="status">SPOT &nbsp;·&nbsp; SIMULATION</div></header>
+<h1>Can the swarm beat buy and hold?</h1>
+<p><span class="tag">High risk of overfitting.</span> The chart shows a rule selected after reviewing later returns. Choosing from earlier years alone led to <b class="neg" id="priorDD"></b> drawdown in 2022–26, above the 25% target. <a href="#audit">See the test ↓</a></p>
+<div class="chooser"><div class="switch" role="group" aria-label="Execution costs"><button data-cost="base" aria-pressed="true">Base costs</button><button data-cost="stress" aria-pressed="false">Higher costs + delay</button></div>
+<select id="period" aria-label="Study period"><option value="full">2020–26 · main comparison</option><option value="extended">2019–26 · extended comparison</option><option value="earlier">2019 · earlier check</option><option value="early">2020–24 · development</option><option value="late">2025–26 · fresh balance</option></select></div>
+<section class="box"><div class="kpis" aria-live="polite">
+<div><small>Annualised return</small><strong id="cagr"></strong><small class="delta" id="hcagr"></small></div>
+<div><small>Max drawdown</small><strong id="dd" class="neg"></strong><small class="delta" id="hdd"></small></div>
+<div><small>Ending USDT</small><strong id="balance"></strong><small class="delta" id="hbalance"></small></div>
+<div><small>Years ahead</small><strong id="years"></strong><small class="delta" id="multiple"></small></div></div>
+<div class="chart"><svg id="plot" role="img" aria-label="Daily ending value in USDT for the strategy and buy and hold"></svg><div hidden id="tip"></div></div>
+<div class="row"><div class="legend"><span><i></i>Selected strategy</span><span><i></i>Buy and hold</span></div><label><small><input type="checkbox" id="scale" checked> Log scale</small></label></div>
+<div id="context"><small id="timing"></small></div></section>
+<section class="box" id="audit"><h2>What if we had chosen each January?</h2>
+<p>For each year, we rebuilt the original 23,848-rule search using only earlier results. The chart rule includes additional changes made after reviewing later returns.</p>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Prior pick</th><th>Chart rule</th><th>Buy &amp; hold</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+<p id="auditLoss"></p>
+<small>Yearly rows start with fresh balances. The final row carries the balance forward from January 2022 to 14 December 2026. The cost switch applies to this table. The families were designed with these dates in view, so independent forward performance remains unknown.</small></section>
+<div class="grid"><section class="box"><h2>Returns by calendar year</h2>
+<table><thead><tr><th>Year</th><th>Strategy</th><th>Buy &amp; hold</th><th>Lead (pp)</th></tr></thead><tbody id="byyear"></tbody></table>
+<small>Lead is measured in percentage points. The last 2026 observation was 14 December UTC.</small><p id="water"></p></section>
+<section class="box"><h2>Rolling years &nbsp;<span id="rolling"></span></h2>
+<small>Each square starts a new 365-day comparison with 641.25 USDT in both accounts. The grid always covers the full set of start months.</small>
+<div id="blocks"></div><div id="hint" aria-live="polite"></div>
+<small><span class="pos">Green</span> beat the benchmark. <span class="neg">Pink</span> lagged it. These windows overlap and share most of their trades.</small></section></div>
+<section class="box"><h2>Where the evidence is weak</h2>
+<p>The 25% drawdown limit held from 2020 onward. Starting in 2019 raised the maximum drawdown to 30.50%. A 15-minute execution delay under higher costs raised it to 26.28% over the main period. The strategy also lagged buy and hold in 2020 and 2023.</p>
+<p id="allstarts"></p>
+<p>The first combined rule drew down 43.81%. Testing new ways of reducing exposure after seeing those losses creates a risk of overfitting. The final rule has no independent forward record.</p></section>
+<details class="box"><summary>Execution tests · 2020–26</summary><div class="scroll"><table><thead><tr><th>Scenario</th><th>End USDT</th><th>Drawdown</th><th>Fills</th></tr></thead><tbody id="costs"></tbody></table></div>
+<p>Rounded scenarios assume a 5 USDT minimum and quantity increments of 0.00001 BTC or 0.0001 ETH. Delays change actual prices, so longer delays sometimes helped. These are illustrative execution assumptions.</p></details>
+<details class="box" id="sizing"><summary>Position size and single-asset benchmarks</summary>
+<p id="sizesLabel"></p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Annualised</th><th>Drawdown</th><th>1y wins</th></tr></thead><tbody id="sizeRows"></tbody></table></div>
+<p>Each percentage scales the target position at every trade. The remaining cash earns zero. Wins count monthly starts that beat a 50/50 investment over the next 365 days. Overlapping windows share trades.</p></details>
+<details class="box"><summary>How the two accounts work</summary>
+<p>Both accounts hold spot assets and cash without borrowing. The benchmark invests half the cash in each asset once, lets relative weights drift and sells at the end. The simulation permits the entire account to be invested and compounded. The running paper bot retains its original order limits.</p>
+<p>Five recovery and rotation rules have 75% of the initial vote. Five blends of trend and machine-learning forecasts have the remaining 25%. Signals use completed four-hour bars. A separate unscaled account acts as a loss indicator. When it is in a large drawdown and long-term market conditions are weak, the strategy holds cash. In rising, quiet markets it allocates unused cash to assets above their trend.</p>
+<p>Every fill pays fees and adverse slippage. Equity is marked at minute closes. Missing observations cannot provide fills. These calculations exclude taxation, stablecoin conversion, lost access, partial fills and market impact beyond the assumed slippage. Results are historical simulations.</p></details>
+<footer>Market data &nbsp; <a href="https://github.com/binance/binance-public-data">Binance spot archives</a> &nbsp; · &nbsp; <a href="https://developers.binance.com/en/docs/products/spot/filters">Order filters</a></footer>
+</main>
+<script>
+const report=/*DATA*/null,$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=n=>(n>0?'+':'')+(n*100).toFixed(2)+'%',cls=n=>n>=0?'pos':'neg';
+let mode='base',v,seq;
+function day(i){return new Date(+new Date(v.first)+864e5*i).toISOString().slice(0,10)}
+function graph(){
+ const s=$('plot'),W=s.clientWidth,H=s.clientHeight,L=W<540?46:62,n=seq[0].length;
+ const scale=$('scale').checked?Math.log:x=>x,inv=$('scale').checked?Math.exp:x=>x;
+ const low=scale(Math.min(...seq.flat(),report.starting)),hi=scale(Math.max(...seq.flat(),report.starting));
+ const X=i=>L+(W-L-5)*i/(n-1),Y=p=>12+(H-42)*(hi-scale(p))/(hi-low||1),colors=['#ff658b','#a6a3ff'];
+ let g='';
+ for(let k=0;k<5;k++){const p=inv(low+(hi-low)*k/4);g+='<path d="M'+L+' '+Y(p)+'H'+W+'" stroke="#ffffff16"/><text x="0" y="'+(Y(p)+4)+'" font-size="11" fill="#b7b7cf">'+Math.round(p).toLocaleString('en-US')+'</text>'}
+ for(const i of [0,Math.floor(n/2),n-1])g+='<text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" font-size="11" fill="#b7b7cf">'+day(i).slice(0,W<460?7:10)+'</text>';
+ for(const j of [1,0])g+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="1.6" points="'+seq[j].map((p,i)=>X(i).toFixed(1)+','+Y(p).toFixed(1)).join(' ')+'"/>';
+ s.innerHTML=g+'<path id="needle" stroke="#ffffff70"/>';const tip=$('tip');tip.hidden=true;
+ s.onpointermove=e=>{const i=Math.round((n-1)*Math.min(1,Math.max(0,(e.clientX-s.getBoundingClientRect().left-L)/(W-L-5))));
+ $('needle').setAttribute('d','M'+X(i)+' 8V'+(H-23));tip.hidden=false;tip.innerHTML=day(i)+seq.map((a,k)=>'<br><span style="color:'+colors[k]+'">'+(k?'Hold':'Strategy')+' &nbsp; '+fmt(a[i])+'</span>').join('');tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(i)+8))+'px'};
+ s.onpointerleave=()=>{tip.hidden=true;$('needle').setAttribute('d','')};
+}
+function show(){
+ const key=$('period').value+'_'+mode;v=report.stats[key];const a=v.strategy,b=v.benchmark,c=report.curves[key];
+ $('sizesLabel').textContent=v.first+' to '+v.last+' · '+(mode==='base'?'Base costs':'Higher costs and delay');
+ $('sizeRows').innerHTML=report.exposures.filter(r=>r.period+'_'+r.costs===key).map(r=>'<tr><td>'+r.rule.replace('target x ','Size ')+'</td><td class="'+cls(+r.annualised)+'">'+pct(+r.annualised)+'</td><td class="'+(+r.max_drawdown>.25?'neg':'')+'">'+pct(-r.max_drawdown)+'</td><td>'+(r.rule==='50/50 hold'?'—':r.windows_ahead+'/'+r.total_windows)+'</td></tr>').join('');
+ const tests=report.walk.filter(r=>r.case===mode),last=tests.at(-1);
+ $('priorDD').textContent=(last.prior_dd*100).toFixed(2)+'%';
+ $('auditRows').innerHTML=tests.map(r=>'<tr><td>'+(r.year==='all'?'2022–26':r.year+(r.year==='2026'?'*':''))+'</td>'+['prior','retrospective','hold'].map(k=>'<td class="'+cls(+r[k])+'">'+pct(+r[k])+'</td>').join('')+'</tr>').join('');
+ $('auditLoss').textContent='Continuous maximum drawdown · Prior picks '+pct(-last.prior_dd)+' · Chart rule '+pct(-last.retrospective_dd)+' · Buy and hold '+pct(-last.hold_dd)+'.';
+ seq=[c.strategy,c.benchmark];$('cagr').textContent=pct(a.annualised);$('cagr').className=cls(a.annualised);
+ $('dd').textContent=pct(-a.dd);$('balance').textContent=fmt(a.balance);
+ $('hcagr').textContent='Hold '+pct(b.annualised);$('hdd').textContent='Hold '+pct(-b.dd);$('hbalance').textContent='Hold '+fmt(b.balance);
+ $('years').textContent=v.annual_wins+' / '+v.years.length;$('multiple').textContent=(a.balance/b.balance).toFixed(2)+'× ending value';
+ $('timing').textContent=v.first+' to '+v.last+' · 641.25 USDT start · '+(mode==='base'?'0.10% fee + 0.02% slippage per fill · 1 min delay':'0.15% fee + 0.05% slippage per fill · 5 min delay');
+ $('byyear').innerHTML=v.years.map((yr,i)=>{const x=a.annual[i],y=b.annual[i];return '<tr><td>'+yr+(yr==='2026'?'*':'')+'</td><td>'+pct(x)+'</td><td>'+pct(y)+'</td><td class="'+cls(x-y)+'">'+pct(x-y).slice(0,-1)+'</td></tr>'}).join('');
+ $('water').innerHTML='<b>'+fmt(a.fills).split('.')[0]+' fills</b> included '+fmt(a.fees)+' USDT in fees and '+fmt(a.slip)+' in slippage.';
+ let html='<span></span>'+'JFMAMJJASOND'.split('').map(m=>'<span>'+m+'</span>').join(''),n=0;
+ report.windows.forEach((r,i)=>{if(i%12===0)html+='<span>'+r.start.slice(0,4)+'</span>';let win=r[mode]>r[mode+'_benchmark'];n+=win?1:0;html+='<button aria-label="'+r.start+' '+(win?'ahead':'behind')+'" data-i="'+i+'" class="'+(win?'win':'loss')+'"></button>'});
+ $('rolling').textContent=n+' / '+report.windows.length;$('blocks').innerHTML=html;
+ function describe(i){const r=report.windows[i];$('hint').textContent=r.start+' to '+r.last_day+' · Strategy '+pct(r[mode])+' · Hold '+pct(r[mode+'_benchmark'])}
+ document.querySelectorAll('[data-i]').forEach(el=>{el.onclick=el.onfocus=el.onmouseenter=()=>describe(el.dataset.i)});describe(0);
+ let days=report.every_day[mode==='base'?0:1];$('allstarts').textContent='Using every available daily start, the strategy beat buy and hold in '+days.wins.toLocaleString('en-US')+' of '+days.n.toLocaleString('en-US')+' one-year tests. Its worst year returned '+pct(days.worst)+'.';
+ document.querySelectorAll('[data-cost]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.cost===mode));
+ graph()
+}
+$('costs').innerHTML=report.audit.execution.map((r,i)=>'<tr><td>'+['Base','Base · rounded','Higher costs','Higher · rounded','15 min delay','0.25% fee','0.40% fee'][i]+'</td><td>'+fmt(r.ending)+'</td><td class="'+(r.drawdown>.25?'neg':'')+'">'+pct(-r.drawdown)+'</td><td>'+r.orders+'</td></tr>').join('');
+document.querySelectorAll('[data-cost]').forEach(b=>b.onclick=()=>{mode=b.dataset.cost;show()});$('period').onchange=show;$('scale').onchange=graph;window.onresize=graph;show();
+</script></body></html>
